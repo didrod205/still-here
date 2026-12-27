@@ -5,8 +5,9 @@ Pledge a weekly bowl of food for one rescue animal. Each week the carer sends a 
 
 Made for the Kaggle hackathon "PetFinder.my AI Fur Good".
 
-- `index.html`, `js/`, `css/`: the site, no build tool, no server
-- `js/worker.js`, `js/pipeline.js`: the checker. Photos stay in the browser
+- `index.html`, `js/`, `css/`: the site, no build tool. Everything on it stays in the browser
+- `room.html`, `js/room.js`, `server/`: the shared demo room, a small Cloudflare Worker with D1 and KV. Photos added there are sent to it and expire after 24 hours
+- `js/worker.js`, `js/pipeline.js`: the checker, always runs in the browser
 - `data/projection.bin`, `data/head.json`: our trained weights and thresholds, exported by the notebook
 - `data/numbers.json`: every figure on the numbers page, written by `training/build_site.py` from `results/`
 - `notebook/`, `training/`: data split, baselines, model, error analysis, cost model

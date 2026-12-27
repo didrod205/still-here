@@ -53,7 +53,8 @@
   "wrong_share": "wrong uploads 0.5 / 2 / 5%, nobody has measured it",
   "photo": "150 KB stored per photo, kept 12 months",
   "retention": "no lift from weekly photos is assumed",
-  "upload": "every carer uploads every week. Weeks without a photo are not released, the money waits"
+  "review_pay": "reviewers are paid the legal minimum wage. The wage is checked, that reviewers get exactly this is assumed",
+  "upload": "every carer uploads every week. Weeks without a photo or skip are not released, the money waits"
  },
  "per_1000_monthly_visitors": {
   "low": {
@@ -69,6 +70,7 @@
     "reviews": 0.9,
     "review_hours": 0.01,
     "review_rm": 0.09,
+    "held_rm": 4.75,
     "net_rm": 5.11,
     "wrong_released_rm": 0.03,
     "cost_share": 0.8156
@@ -83,10 +85,22 @@
     "reviews": 9.6,
     "review_hours": 0.11,
     "review_rm": 0.93,
+    "held_rm": 48.07,
     "net_rm": 241.39,
     "wrong_released_rm": 0.3,
     "cost_share": 0.1399
-   }
+   },
+   "year": {
+    "gross_rm": 1911.93,
+    "fee_rm": 119.5,
+    "hosting_rm": 249.48,
+    "review_hours": 0.73,
+    "review_rm": 6.33,
+    "held_rm": 327.46,
+    "net_rm": 1536.55
+   },
+   "left_after_12_months": 0.29,
+   "visitors_for_1000_supporters": 781250
   },
   "mid": {
    "new_supporters_per_month": 3.2,
@@ -101,6 +115,7 @@
     "reviews": 2.4,
     "review_hours": 0.01,
     "review_rm": 0.12,
+    "held_rm": 23.75,
     "net_rm": 113.42,
     "wrong_released_rm": 0.15,
     "cost_share": 0.182
@@ -115,10 +130,22 @@
     "reviews": 24.0,
     "review_hours": 0.13,
     "review_rm": 1.16,
+    "held_rm": 240.34,
     "net_rm": 1337.49,
     "wrong_released_rm": 1.49,
     "cost_share": 0.0469
-   }
+   },
+   "year": {
+    "gross_rm": 9559.68,
+    "fee_rm": 298.73,
+    "hosting_rm": 249.48,
+    "review_hours": 0.89,
+    "review_rm": 7.93,
+    "held_rm": 1637.24,
+    "net_rm": 9003.45
+   },
+   "left_after_12_months": 0.29,
+   "visitors_for_1000_supporters": 312500
   },
   "high": {
    "new_supporters_per_month": 6.4,
@@ -133,6 +160,7 @@
     "reviews": 4.7,
     "review_hours": 0.02,
     "review_rm": 0.17,
+    "held_rm": 95.0,
     "net_rm": 525.03,
     "wrong_released_rm": 0.59,
     "cost_share": 0.0534
@@ -147,10 +175,22 @@
     "reviews": 48.1,
     "review_hours": 0.2,
     "review_rm": 1.75,
+    "held_rm": 961.35,
     "net_rm": 5502.98,
     "wrong_released_rm": 5.97,
     "cost_share": 0.0196
-   }
+   },
+   "year": {
+    "gross_rm": 38238.74,
+    "fee_rm": 597.48,
+    "hosting_rm": 249.48,
+    "review_hours": 1.37,
+    "review_rm": 11.89,
+    "held_rm": 6548.99,
+    "net_rm": 37379.79
+   },
+   "left_after_12_months": 0.29,
+   "visitors_for_1000_supporters": 156250
   }
  },
  "per_1000_supporters": {
@@ -166,6 +206,7 @@
    "reviews": 742.2,
    "review_hours": 8.25,
    "review_rm": 71.91,
+   "held_rm": 3710.76,
    "net_rm": 20219.8,
    "wrong_released_rm": 23.05,
    "cost_share": 0.0668
@@ -182,6 +223,7 @@
    "reviews": 742.2,
    "review_hours": 4.12,
    "review_rm": 35.95,
+   "held_rm": 7421.52,
    "net_rm": 41922.42,
    "wrong_released_rm": 46.1,
    "cost_share": 0.0326
@@ -198,6 +240,7 @@
    "reviews": 742.2,
    "review_hours": 3.09,
    "review_rm": 26.96,
+   "held_rm": 14843.04,
    "net_rm": 85264.74,
    "wrong_released_rm": 92.2,
    "cost_share": 0.0162

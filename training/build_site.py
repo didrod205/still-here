@@ -1,7 +1,7 @@
 """Builds everything data-like in site/ from result files. Nothing on the numbers page is typed by hand."""
 import sys,json,shutil,os,zipfile,io; sys.path.insert(0,'src'); from common import *; import onnxruntime as ort
 HD='data/kout/results/'; h=json.load(open(HD+'head.json')); pr=np.fromfile(HD+'projection_f32.bin','<f4').reshape(h['projection_shape']); T=h['thresholds']['0.05']
-PICK='006 007 008 009 011 012 020 030 042 046 058 064 080 085 093 095 102 110 116 126 135 138 159 165'.split()
+PICK='081 006 007 008 011 012 020 030 042 046 058 064 080 085 093 095 102 110 116 126 135 138 159 165'.split()
 G={a['id'][1:]:a for a in json.load(open('export/gallery/gallery.json'))['animals']}; so=ort.InferenceSession('export/model_int8.onnx',providers=['CPUExecutionProvider']); inp=so.get_inputs()[0].name
 shutil.rmtree('site/photos',ignore_errors=True); os.makedirs('site/photos'); P=[];R=[];H=[];A=[]
 for a in PICK:
@@ -20,6 +20,7 @@ js=open('export/pipeline.js').read(); os.makedirs('site/js',exist_ok=True); open
 K=json.load(open('results/metrics_kaggle.json')); 
 if 'operating' not in K: K['operating']=json.load(open('data/mac4/metrics.json'))['operating']; print('WARNING placeholder operating')
 D=json.load(open('results/metrics_deploy.json')); M=json.load(open('results/metrics.json')); V=K['verification']
-json.dump(dict(data=K['data'],op=K['operating'],n=V['n_test_animals'],rescuers=V['n_test_rescuers'],at1={k:V['models'][k]['true_pass'] for k in ['colour histogram','DINOv2 class + patches, untouched',K['chosen']]},chosen=K['chosen'],gain=K['gain_true_pass']['vs DINOv2 class + patches, untouched'],recycled=K['recycled'],pet=K['pet_check'],policy=K['policy'],deploy=D,size_mb=M['quantisation']['size_mb']['int8'],parity=M['browser_parity'],retrieval={k:v['recall@1'] for k,v in K['retrieval'].items() if isinstance(v,dict)},auc={k:V['models'][k]['auc_same_rescuer'] for k in ['DINOv2 class + patches, untouched',K['chosen']]},groups=[g for g in K['error_groups'] if g['group'] in('species','age')],eco=json.load(open('results/economics.json'))),open('site/data/numbers.json','w'))
+LR=sorted([x for x in json.load(open('results/lead_rank.json')) if x['passes']],key=lambda x:x['mean_pair']); LD=dict(rank=1+[x['id'] for x in LR].index(A[0]['id']),passing=len(LR),gallery=len(json.load(open('results/lead_rank.json'))))
+json.dump(dict(lead=LD,data=K['data'],op=K['operating'],n=V['n_test_animals'],rescuers=V['n_test_rescuers'],at1={k:V['models'][k]['true_pass'] for k in ['colour histogram','DINOv2 class + patches, untouched',K['chosen']]},chosen=K['chosen'],gain=K['gain_true_pass']['vs DINOv2 class + patches, untouched'],recycled=K['recycled'],pet=K['pet_check'],policy=K['policy'],deploy=D,size_mb=M['quantisation']['size_mb']['int8'],parity=M['browser_parity'],retrieval={k:v['recall@1'] for k,v in K['retrieval'].items() if isinstance(v,dict)},auc={k:V['models'][k]['auc_same_rescuer'] for k in ['DINOv2 class + patches, untouched',K['chosen']]},groups=[g for g in K['error_groups'] if g['group'] in('species','age')],eco=json.load(open('results/economics.json'))),open('site/data/numbers.json','w'))
 z=zipfile.ZipFile('data/oi/oi.zip'); nm=[x for x in z.namelist() if '78e23b8105ed738a' in x][0]; im=load(z.read(nm)); im.thumbnail((640,640)); im.save('site/samples/bowl.jpg',quality=85)
 import csv; c=[r for r in csv.DictReader(open('data/oi/credits.csv')) if r['ImageID']=='78e23b8105ed738a'][0]; json.dump(c,open('site/samples/bowl_credit.json','w')); print(c)

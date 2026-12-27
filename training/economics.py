@@ -11,7 +11,7 @@ S=dict(
  workers_paid=dict(v=5.0,unit='USD per month, Cloudflare Workers Paid minimum charge',src='https://developers.cloudflare.com/workers/platform/pricing/'),
  r2_storage=dict(v=.0185,unit='USD per GB-month, first 10 GB free, no egress fee',src='https://developers.cloudflare.com/r2/pricing/'),
  usd_myr=dict(v=4.159,unit='RM per USD, ECB reference rate 2026-12-24',src='https://api.frankfurter.dev/v1/latest?base=USD&symbols=MYR'))
-A=dict(share_choosing_weekly='of visitors who give, the share that picks a weekly bowl: 10 / 25 / 50%',pledge='RM per week: 5 / 10 / 20',animals_per_supporter='one animal per supporter, so one photo a week per supporter (most expensive case)',review_seconds='seconds for one person check: 40 / 20 / 15',wrong_share='wrong uploads 0.5 / 2 / 5%, nobody has measured it',photo='150 KB stored per photo, kept 12 months',retention='no lift from weekly photos is assumed',upload='every carer uploads every week. Weeks without a photo are not released, the money waits')
+A=dict(share_choosing_weekly='of visitors who give, the share that picks a weekly bowl: 10 / 25 / 50%',pledge='RM per week: 5 / 10 / 20',animals_per_supporter='one animal per supporter, so one photo a week per supporter (most expensive case)',review_seconds='seconds for one person check: 40 / 20 / 15',wrong_share='wrong uploads 0.5 / 2 / 5%, nobody has measured it',photo='150 KB stored per photo, kept 12 months',retention='no lift from weekly photos is assumed',review_pay='reviewers are paid the legal minimum wage. The wage is checked, that reviewers get exactly this is assumed',upload='every carer uploads every week. Weeks without a photo or skip are not released, the money waits')
 W=52/12
 def keep(m):  # straight lines between the published points
     pts=[(0,1),(2,.90),(7,.81),(12,.71)]
@@ -21,11 +21,11 @@ def cost(sup,wk,sec,q=.02):
     up=sup*W; rv=up*((1-q)*(1-tp)+q*(1-fp)+rec); gb=up*12*150/1e6; host=(S['workers_paid']['v']+max(0,gb-10)*S['r2_storage']['v'])*S['usd_myr']['v']
     gross=sup*wk*W; fee=sup*S['fpx_fee']['v']*W/4;   # one bank payment every four weeks
     h=rv*sec/3600
-    return dict(supporters=round(sup,1),gross_rm=round(gross,2),fee_rm=round(fee,2),hosting_rm=round(host,2),inference_rm=0,photos=round(up),reviews=round(rv,1),review_hours=round(h,2),review_rm=round(h*S['min_wage_hour']['v'],2),net_rm=round(gross-fee-host-h*S['min_wage_hour']['v'],2),wrong_released_rm=round(up*q*fp*wk,2),cost_share=round((fee+host+h*S['min_wage_hour']['v'])/gross,4))
+    return dict(supporters=round(sup,1),gross_rm=round(gross,2),fee_rm=round(fee,2),hosting_rm=round(host,2),inference_rm=0,photos=round(up),reviews=round(rv,1),review_hours=round(h,2),review_rm=round(h*S['min_wage_hour']['v'],2),held_rm=round(gross*rv/up,2),net_rm=round(gross-fee-host-h*S['min_wage_hour']['v'],2),wrong_released_rm=round(up*q*fp*wk,2),cost_share=round((fee+host+h*S['min_wage_hour']['v'])/gross,4))
 vis={}; sup={}
 for n,ch,wk,sec in [('low',.10,5,40),('mid',.25,10,20),('high',.50,20,15)]:
     new=1000*S['visitor_gives']['v']*ch; k=[keep(m) for m in range(12)]
-    vis[n]=dict(new_supporters_per_month=round(new,2),weekly_rm=wk,month_1=cost(new,wk,sec),month_12=cost(new*sum(k),wk,sec)); sup[n]=dict(weekly_rm=wk,review_seconds=sec,**cost(1000,wk,sec))
+    M12=[cost(new*sum(k[:m]),wk,sec) for m in range(1,13)]; vis[n]=dict(new_supporters_per_month=round(new,2),weekly_rm=wk,month_1=M12[0],month_12=M12[-1],year={q:round(sum(x[q] for x in M12),2) for q in('gross_rm','fee_rm','hosting_rm','review_hours','review_rm','held_rm','net_rm')},left_after_12_months=round(1-keep(12),3),visitors_for_1000_supporters=round(1e6/new)); sup[n]=dict(weekly_rm=wk,review_seconds=sec,**cost(1000,wk,sec))
 fraud=[dict(wrong_share=q,**{k:cost(1000,10,20,q)[k] for k in('reviews','review_hours','wrong_released_rm','net_rm')}) for q in(.005,.02,.05)]
 tph=M['operating']['by_scene']['most different scene']['true_pass']; rv=1000*(.98*(1-tph)+.02*(1-fp)+rec); stress=dict(note='every weekly photo is as hard as the hardest quarter of the test',reviews_per_1000_uploads=round(rv,1),review_hours_per_1000_supporters=round(rv/1000*1000*W*20/3600,2))
 def ch(far):

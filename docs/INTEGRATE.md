@@ -2,7 +2,7 @@
 
 ## 1. The card (one line)
 ```html
-<script src="https://didrod205.github.io/still-here/embed.js" data-animal="a009" async></script>
+<script src="https://didrod205.github.io/still-here/embed.js" data-animal="a081" async></script>
 ```
 The card shows the last weeks of one animal, the state of this week's photo and a button to the pledge page. It lives in a shadow root, so page styles do not leak in or out. `embed-test.html` is our own test page with the card in it. It has not been tested on PetFinder.my.
 
