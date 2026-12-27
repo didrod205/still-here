@@ -1,5 +1,5 @@
 // The shared demo room. The server keeps the pledge, this week's photo, the review and the released money. The model still runs in this browser.
-import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=6';
+import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=7';
 const API = 'https://still-here-room.gdode2080.workers.dev', main = document.querySelector('#main'), $ = (q, e = document) => e.querySelector(q), FEE = 1.25;
 let A = [], by = {}, N, bank, id = '', role = '', R = null, busy = false, last = null, agreed = false, pickRm = 10, lost = false, seen = Date.now(), timer, lead;
 const ROLES = { donor: 'Supporter', carer: 'Carer', review: 'Reviewer' };
@@ -58,12 +58,12 @@ function photos(thumb) {
   const q = role === 'review' && R.photos.find(p => p.state === 'wait'), n = animal().name, b = begin();
   if (q) return quad(template().map(p => ({ src: src(p), alt: `${n}, week ${p.week}`, tag: `${n}, week ${p.week}` })).concat({ cls: 'now wait', src: src(q), alt: 'New photo to compare', tag: 'New photo' }), true);
   const o = []; for (let k = R.week - 3; k <= R.week; k++) { const p = ofWeek(k), now = k === R.week, u = now && thumb || (p && src(p)), old = b !== null && k < b, st = !p ? 'none' : p.state === 'ok' ? 'ok' : 'wait'; o.push({ cls: `${u && st === 'none' ? '' : st}${now ? ' now' : ''}${old ? ' before' : ''}`, src: u, alt: `${n}, week ${k}`, tag: now ? 'This week' : `Week ${k}`, more: old ? `before ${whose()} pledge` : '', ok: now && !thumb && st === 'ok', empty: u ? '' : isSkip(k) ? 'Skipped' : now ? 'No photo yet' : 'No photo' }); }
-  return quad(o, true);
+  return quad(o, true) + (b !== null && b > R.week - 3 ? `<p class="before-note">Faded: before ${whose()} pledge, which ${b > R.week ? 'starts' : 'started'} in week ${b}.</p>` : '');
 }
-// "Your pledge started in week 4. 1 of 4 weeks has gone out, RM 10 of RM 40."
+// "1 of 4 weeks has gone out, RM 10 of RM 40."
 function moneyLine() {
-  const b = begin(); if (b === null) return ''; const many = R.pledges.length > 1, w = R.pledges.reduce((t, p) => t + p.paid / p.rm, 0), k = R.releases.length, W = whose()[0].toUpperCase() + whose().slice(1);
-  return `<p class="money">${W} pledge${many ? 's' : ''} ${b > R.week ? 'starts' : 'started'} in week ${b}. ${many ? `${rm(out())} of ${rm(paid())} has gone out.` : `<b>${k} of ${w} weeks</b> ${k === 1 ? 'has' : 'have'} gone out, ${rm(out())} of ${rm(paid())}.`}</p>`;
+  if (!R.pledges.length) return ''; const many = R.pledges.length > 1, w = R.pledges.reduce((t, p) => t + p.paid / p.rm, 0), k = R.releases.length;
+  return `<p class="money">${many ? `${rm(out())} of ${rm(paid())} has gone out, ${R.pledges.length} pledges.` : `<b>${k} of ${w} weeks</b> ${k === 1 ? 'has' : 'have'} gone out, ${rm(out())} of ${rm(paid())}.`}</p>`;
 }
 const go = (k, t) => `<a class="btn main big" href="#${id}/${k}">${t}</a>`;
 function state() { // what happened this week, in one sentence
@@ -141,14 +141,14 @@ async function sampleBlob(k) {
   const b = await createImageBitmap(await get('photos/' + a.photos[1])), c = document.createElement('canvas'); c.width = b.width * .9; c.height = b.height * .9; c.getContext('2d').drawImage(b, -b.width * .06, -b.height * .05); return new Promise(r => c.toBlob(r, 'image/jpeg', .7));
 }
 let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 6000); };
-const act = async (op, o, msg) => { if (busy) return; try { const before = out(); R = await send(op, o); await fetchPhotos(); lost = false; if (op !== 'pledge') last = null; sheet.close(); paint(); const n = out() - before; toast(msg(n)); } catch (e) { failed(e); } };
+const act = async (op, o, msg) => { if (busy) return; try { const before = out(); R = await send(op, o); await fetchPhotos(); lost = false; if (op !== 'pledge') last = null; sheet.close(); paint(); const m = msg(out() - before); if (m) toast(m); } catch (e) { failed(e); } };
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return; const { act: k, v } = b.dataset; if (b.tagName === 'A') ev.preventDefault();
   if (k === 'who') { lead = b.dataset.id; start(); }
   if (k === 'create') { b.disabled = true; b.textContent = 'Opening the room'; try { const d = await api({ op: 'create', animal: lead }); id = d.room; R = d; location.hash = `${d.room}/donor`; } catch (e) { alone(e.code); } }
-  if (k === 'pledge') act('pledge', { rm: pickRm }, () => `Simulated payment done. ${rm(pickRm * 4)} is set aside for ${animal().name}.`);
+  if (k === 'pledge') act('pledge', { rm: pickRm }, () => R.pledges.length > 1 ? 'Simulated payment done.' : '');
   if (k === 'skip') act('skip', { week: R.week }, n => n ? `${rm(n)} is released without a photo.` : 'Skipped this week.');
-  if (k === 'rv') act('review', { photo: b.dataset.id, answer: v }, n => v === 'same' ? (n ? `${rm(n)} is released.` : 'Confirmed.') : v === 'diff' ? 'The carer is asked for another photo.' : 'Passed to a second person.');
+  if (k === 'rv') act('review', { photo: b.dataset.id, answer: v }, n => v === 'same' ? (n ? `Thank you. ${rm(n)} went out.` : 'Thank you. Confirmed.') : v === 'diff' ? 'The carer is asked for another photo.' : 'Passed to a second person.');
   if (k === 'hours') act('clock', { to: '48h' }, n => n ? `48 hours passed. ${rm(n)} went out before a person answered.` : '48 hours passed. Nothing new was released.');
   if (k === 'week') act('clock', { to: 'week', week: R.week }, () => `Now it is demo week ${R.week}.`);
   if (k === 'remove') { if (!confirm('Delete this room and its photos for everyone?')) return; try { await send('remove'); failed({ code: 'no_room' }); toast('The room is deleted.'); } catch (e) { failed(e); } }
