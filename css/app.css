@@ -103,3 +103,4 @@ details{font-size:15px}summary{cursor:pointer;font-weight:500;padding:4px 0}.num
 .panel h2.go{color:var(--go)}.split .quad{margin-top:14px;max-width:560px}
 .before-note{color:var(--mid);font-size:16px;margin:8px 0 0}
 @media(max-width:760px){.before-note{font-size:15px;margin:5px 0 0}.before-note+*{margin-top:0}#shots:has(.before-note)+#work .say{margin-top:8px}}
+.say span{display:inline-block}.sheet h2:focus{outline:0}

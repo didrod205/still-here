@@ -1,5 +1,5 @@
 // The shared demo room. The server keeps the pledge, this week's photo, the review and the released money. The model still runs in this browser.
-import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=7';
+import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=8';
 const API = 'https://still-here-room.gdode2080.workers.dev', main = document.querySelector('#main'), $ = (q, e = document) => e.querySelector(q), FEE = 1.25;
 let A = [], by = {}, N, bank, id = '', role = '', R = null, busy = false, last = null, agreed = false, pickRm = 10, lost = false, seen = Date.now(), timer, lead;
 const ROLES = { donor: 'Supporter', carer: 'Carer', review: 'Reviewer' };
@@ -105,7 +105,7 @@ function result() {
 const sheet = document.createElement('dialog'); sheet.className = 'sheet'; document.body.append(sheet);
 function chooser() {
   const n = esc(animal().name), can = !R.skips.some(s => s.week > R.week - 4);
-  sheet.innerHTML = `<header><h2>Which photo?</h2><button class="link" data-act="shut">Close</button></header><div class="samples">${samples().map(([k, t, u]) => `<button data-act="sample" data-k="${k}"><img src="${u}" alt="" draggable="false"><span>${t}</span></button>`).join('')}</div>
+  sheet.innerHTML = `<header><h2 tabindex="-1" autofocus>Which photo?</h2><button class="link" data-act="shut">Close</button></header><div class="samples">${samples().map(([k, t, u]) => `<button data-act="sample" data-k="${k}"><img src="${u}" alt="" draggable="false"><span>${t}</span></button>`).join('')}</div>
   <details ${agreed ? 'open' : ''}><summary>Use my own photo</summary><label class="agree"><input type="checkbox" id="agree" ${agreed ? 'checked' : ''}><span>My photo will leave this device. A reduced copy goes to the server, everyone with the link sees it, and it is deleted after 24 hours.</span></label>
   <label class="drop ${agreed ? '' : 'gone'}"><input type="file" accept="image/*,.heic,.heif" data-file="1" ${agreed ? '' : 'disabled'}><b>Add ${n}'s photo</b><span>${agreed ? 'The animal should be near the middle.' : 'Tick the line above first.'}</span></label></details>
   ${can ? `<details><summary>No photo this week</summary><p>For a sick animal or a week without a camera. The money still goes out. Once in four weeks.</p><button class="btn" data-act="skip">Skip this week</button></details>` : ''}`;
@@ -122,6 +122,7 @@ function paint() {
   ${R.releases.length ? `<h3 class="sm">What went out</h3><ul class="log">${[...R.releases].reverse().map(r => `<li><span>${TICK}Week ${r.week}: ${rm(r.rm)}, ${HOW[r.how]}</span></li>`).join('')}</ul>` : ''}
   ${role === 'donor' && R.pledges.length && R.pledges.length < 5 ? `<h3 class="sm">Add another pledge</h3>${amount()}<p class="acts"><button class="btn small" data-act="pledge">Pay ${rm(pickRm * 4 + FEE)}</button></p>` : ''}
   <h3 class="sm">About this room</h3><p class="quiet">Anyone with the link can see this room and play any role. It closes ${new Date(R.expires).toLocaleString('en', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. ${R.photosLeft} photos left. The match is computed in the carer's browser and this server does not repeat it, so a tampered browser could lie. The server only guards the money rules.</p><p class="acts"><button class="btn small" data-act="remove">Delete this room now</button></p></details></div>`;
+  for (const e of document.querySelectorAll('.say')) e.innerHTML = e.innerHTML.trim().split(/(?<=\.) /).map(t => `<span>${t}</span>`).join(' '); // one sentence, one line where it fits
   if (role === 'carer') warm();
 }
 const closed = () => `<div class="note"><h2>${{ idle: 'Paused after 15 quiet minutes.', day_full: 'The shared rooms have reached their limit for today.', ip_limit: 'Your connection has reached its limit for today.' }[lost] || 'The shared server does not answer.'}</h2><p>${lost === 'idle' ? '' : lost === 'network' || lost === 'server' ? 'Trying again. What you see may be old. ' : ''}<a href="./#/donor/${R?.animal || lead}">The one-browser version</a> works without the server.</p><p class="acts"><button class="btn small" data-act="retry">Connect again</button></p></div>`;
@@ -156,7 +157,7 @@ document.addEventListener('click', async ev => {
   if (k === 'sample') { if (!busy) check(await sampleBlob(b.dataset.k), null, b.dataset.k); }
   if (k === 'choose') chooser();
   if (k === 'shut') sheet.close();
-  if (k === 'photo') { const p = ofWeek(R.week); sheet.innerHTML = `<header><h2>${esc(animal().name)}, this week</h2><button class="link" data-act="shut">Close</button></header><img class="full" src="${src(p)}" alt="${esc(animal().name)}, this week" draggable="false">`; sheet.showModal(); }
+  if (k === 'photo') { const p = ofWeek(R.week); sheet.innerHTML = `<header><h2 tabindex="-1" autofocus>${esc(animal().name)}, this week</h2><button class="link" data-act="shut">Close</button></header><img class="full" src="${src(p)}" alt="${esc(animal().name)}, this week" draggable="false">`; sheet.showModal(); }
   if (k === 'retry') { if (id) { seen = Date.now(); poll(0); } if (model.s === 'fail') warm(); }
 });
 document.addEventListener('change', ev => { const t = ev.target; if (t.name === 'rm') { pickRm = +t.value; for (const e of document.querySelectorAll('[data-act=pledge]')) e.textContent = `Pay ${rm(pickRm * 4 + FEE)}`; } if (t.id === 'agree') { agreed = t.checked; chooser(); } if (t.dataset.file && t.files[0]) { const f = t.files[0]; t.value = ''; check(f, f); } });
