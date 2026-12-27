@@ -28,7 +28,7 @@ function home() {
   <div class="lead"><p>You pledge a weekly bowl of food for one rescue animal. Once a week the carer sends a photo. A small model in the browser checks that it really is the same animal and a new picture, then the money for that week is released and the photo is yours to see.</p>
   <p class="acts"><a class="btn main" href="#/test">Test it with your own pet</a> <a class="btn" href="room.html">Open a shared room</a></p></div></section>
   <section><div class="rowhead"><h2>Week ${w}</h2><p>${arrived} of ${list.length} photos are in. The others are still expected, and their money waits.</p></div>
-  <p class="intro">${esc(L.name)} comes first because the four photos were taken in four different places. That is the hard case. When the place changes most, only ${pct(q['most different scene'].true_pass)} of honest photos pass by themselves, against ${pct(q['most similar scene'].true_pass)} when it barely changes. The rest wait for a person, at most 48 hours.</p>
+  <p class="intro">${esc(L.name)} comes first because the four photos were taken in four different places. That is the hard case. When the place changes most, only ${pct(q['most different scene'].true_pass)} of honest photos pass by themselves, against ${pct(q['most similar scene'].true_pass)} when it barely changes. The rest wait for a person. After 48 hours without an answer the bowl goes out first, once until a photo is confirmed again.</p>
   <div class="register">${list.map(a => `<a class="reg" href="#/donor/${a.id}"><h3>${esc(a.name)}</h3><p>${meta(a)}</p>${strip(a.id)}</a>`).join('')}</div></section>`;
 }
 
