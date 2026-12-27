@@ -1,5 +1,5 @@
-import * as S from './store.js?v=10';
-import { quad, model, esc, json, buf, TICK, pct, rm, age, call, warm, bar, barHTML, shrink, fileProblem, OOPS, net, meta, wordFor, STEPS, working, verdictOf, stepsHTML, mark } from './shared.js?v=10';
+import * as S from './store.js?v=11';
+import { quad, model, esc, json, buf, TICK, pct, rm, age, call, warm, bar, barHTML, shrink, fileProblem, OOPS, net, meta, wordFor, STEPS, working, verdictOf, stepsHTML, mark } from './shared.js?v=11';
 const $ = (q, e = document) => e.querySelector(q), main = $('#main');
 let A = [], by = {}, N, bank, sel = { donor: null, carer: null, rm: 5 }, busy = null, last = null;
 

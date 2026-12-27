@@ -1,5 +1,5 @@
 // The shared demo room. The server keeps the pledge, this week's photo, the review and the released money. The model still runs in this browser.
-import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=10';
+import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=11';
 const API = 'https://still-here-room.gdode2080.workers.dev', main = document.querySelector('#main'), $ = (q, e = document) => e.querySelector(q), FEE = 1.25;
 let A = [], by = {}, N, bank, id = '', role = '', R = null, busy = false, last = null, agreed = false, pickRm = 10, lost = false, seen = Date.now(), timer, lead;
 const ROLES = { donor: 'Supporter', carer: 'Carer', review: 'Reviewer' };
@@ -150,7 +150,7 @@ document.addEventListener('click', async ev => {
   if (k === 'pledge') act('pledge', { rm: pickRm }, () => R.pledges.length > 1 ? 'Simulated payment done.' : '');
   if (k === 'skip') act('skip', { week: R.week }, n => n ? `${rm(n)} is released without a photo.` : 'Skipped this week.');
   if (k === 'rv') act('review', { photo: b.dataset.id, answer: v }, n => v === 'same' ? (n ? `Thank you. ${rm(n)} went out.` : 'Thank you. Confirmed.') : v === 'diff' ? 'The carer is asked for another photo.' : 'Passed to a second person.');
-  if (k === 'hours') act('clock', { to: '48h' }, n => n ? `48 hours passed. ${rm(n)} went out before a person answered.` : '48 hours passed. Nothing new was released.');
+  if (k === 'hours') act('clock', { to: '48h' }, n => n ? '' : '48 hours passed. Nothing new was released.');
   if (k === 'week') act('clock', { to: 'week', week: R.week }, () => `Now it is demo week ${R.week}.`);
   if (k === 'remove') { if (!confirm('Delete this room and its photos for everyone?')) return; try { await send('remove'); failed({ code: 'no_room' }); toast('The room is deleted.'); } catch (e) { failed(e); } }
   if (k === 'copy') { const u = location.href.split('#')[0] + `#${id}/${b.dataset.k}`; try { await navigator.clipboard.writeText(u); toast('Link copied.'); } catch (e) { prompt('Copy this link', u); } }
