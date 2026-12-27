@@ -780,6 +780,77 @@
    "wrong_releases_per_1000_uploads": 1.9396218069224815
   }
  ],
+ "operating": {
+  "validation_false_pass": 0.05,
+  "threshold": 0.7789379358291626,
+  "true_pass": [
+   0.8605066000713522,
+   0.8332263511609133,
+   0.8842038971984033
+  ],
+  "false_pass_same_rescuer": [
+   0.05363264403405949,
+   0.043259485111267516,
+   0.07103114329088758
+  ],
+  "false_pass_look_alike": [
+   0.08547962682401722,
+   0.07473359303695658,
+   0.09681684044349997
+  ],
+  "false_pass_random": [
+   0.02074095265341153,
+   0.018448411757145834,
+   0.023396811814777988
+  ],
+  "by_scene": {
+   "most different scene": {
+    "n": 701,
+    "true_pass": 0.6804564907275321
+   },
+   "2": {
+    "n": 701,
+    "true_pass": 0.8373751783166904
+   },
+   "3": {
+    "n": 700,
+    "true_pass": 0.9414285714285714
+   },
+   "most similar scene": {
+    "n": 701,
+    "true_pass": 0.9828815977175464
+   }
+  },
+  "by_species": {
+   "dog": 0.8814729574223246,
+   "cat": 0.8262910798122066
+  },
+  "untouched_true_pass": 0.706742775597574,
+  "histogram_true_pass": 0.4866214769889404,
+  "untouched_by_scene": {
+   "most different scene": 0.19686162624821682,
+   "2": 0.6904422253922967,
+   "3": 0.9428571428571428,
+   "most similar scene": 0.9971469329529244
+  },
+  "per_1000_uploads": [
+   {
+    "assumed_wrong_share": 0.005,
+    "reviews": 143.52776970883428,
+    "wrong_releases": 0.2681632201702975
+   },
+   {
+    "assumed_wrong_share": 0.02,
+    "reviews": 155.6308790493937,
+    "wrong_releases": 1.07265288068119
+   },
+   {
+    "assumed_wrong_share": 0.05,
+    "reviews": 179.83709773051248,
+    "wrong_releases": 2.681632201702975
+   }
+  ]
+ },
  "recycled": {
   "rule": "cosine >= 0.9488 or best window hash distance <= 7",
   "n_source_photos": 600,

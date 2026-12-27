@@ -1,9 +1,9 @@
 {
  "checked": "2026-12-27",
  "threshold_far": 0.05,
- "true_pass": 0.8569389939350696,
- "false_pass": 0.05319031294924251,
- "recycled_false_alarm": 0.012129860863360684,
+ "true_pass": 0.8605066000713522,
+ "false_pass": 0.05363264403405949,
+ "recycled_false_alarm": 0.013200142704245452,
  "sources": {
   "visitor_gives": {
    "v": 0.0128,
@@ -70,7 +70,7 @@
     "reviews": 0.9,
     "review_hours": 0.01,
     "review_rm": 0.09,
-    "held_rm": 4.75,
+    "held_rm": 4.68,
     "net_rm": 5.11,
     "wrong_released_rm": 0.03,
     "cost_share": 0.8156
@@ -82,11 +82,11 @@
     "hosting_rm": 20.79,
     "inference_rm": 0,
     "photos": 56,
-    "reviews": 9.6,
+    "reviews": 9.5,
     "review_hours": 0.11,
-    "review_rm": 0.93,
-    "held_rm": 48.07,
-    "net_rm": 241.39,
+    "review_rm": 0.92,
+    "held_rm": 47.38,
+    "net_rm": 241.41,
     "wrong_released_rm": 0.3,
     "cost_share": 0.1399
    },
@@ -95,9 +95,9 @@
     "fee_rm": 119.5,
     "hosting_rm": 249.48,
     "review_hours": 0.73,
-    "review_rm": 6.33,
-    "held_rm": 327.46,
-    "net_rm": 1536.55
+    "review_rm": 6.25,
+    "held_rm": 322.78,
+    "net_rm": 1536.64
    },
    "left_after_12_months": 0.29,
    "visitors_for_1000_supporters": 781250
@@ -112,10 +112,10 @@
     "hosting_rm": 20.79,
     "inference_rm": 0,
     "photos": 14,
-    "reviews": 2.4,
+    "reviews": 2.3,
     "review_hours": 0.01,
-    "review_rm": 0.12,
-    "held_rm": 23.75,
+    "review_rm": 0.11,
+    "held_rm": 23.41,
     "net_rm": 113.42,
     "wrong_released_rm": 0.15,
     "cost_share": 0.182
@@ -127,12 +127,12 @@
     "hosting_rm": 20.79,
     "inference_rm": 0,
     "photos": 140,
-    "reviews": 24.0,
+    "reviews": 23.7,
     "review_hours": 0.13,
-    "review_rm": 1.16,
-    "held_rm": 240.34,
-    "net_rm": 1337.49,
-    "wrong_released_rm": 1.49,
+    "review_rm": 1.15,
+    "held_rm": 236.92,
+    "net_rm": 1337.51,
+    "wrong_released_rm": 1.51,
     "cost_share": 0.0469
    },
    "year": {
@@ -140,9 +140,9 @@
     "fee_rm": 298.73,
     "hosting_rm": 249.48,
     "review_hours": 0.89,
-    "review_rm": 7.93,
-    "held_rm": 1637.24,
-    "net_rm": 9003.45
+    "review_rm": 7.8,
+    "held_rm": 1613.96,
+    "net_rm": 9003.57
    },
    "left_after_12_months": 0.29,
    "visitors_for_1000_supporters": 312500
@@ -160,7 +160,7 @@
     "reviews": 4.7,
     "review_hours": 0.02,
     "review_rm": 0.17,
-    "held_rm": 95.0,
+    "held_rm": 93.64,
     "net_rm": 525.03,
     "wrong_released_rm": 0.59,
     "cost_share": 0.0534
@@ -172,22 +172,22 @@
     "hosting_rm": 20.79,
     "inference_rm": 0,
     "photos": 281,
-    "reviews": 48.1,
+    "reviews": 47.4,
     "review_hours": 0.2,
-    "review_rm": 1.75,
-    "held_rm": 961.35,
-    "net_rm": 5502.98,
-    "wrong_released_rm": 5.97,
+    "review_rm": 1.72,
+    "held_rm": 947.69,
+    "net_rm": 5503.0,
+    "wrong_released_rm": 6.02,
     "cost_share": 0.0196
    },
    "year": {
     "gross_rm": 38238.74,
     "fee_rm": 597.48,
     "hosting_rm": 249.48,
-    "review_hours": 1.37,
-    "review_rm": 11.89,
-    "held_rm": 6548.99,
-    "net_rm": 37379.79
+    "review_hours": 1.35,
+    "review_rm": 11.72,
+    "held_rm": 6455.89,
+    "net_rm": 37379.97
    },
    "left_after_12_months": 0.29,
    "visitors_for_1000_supporters": 156250
@@ -203,13 +203,13 @@
    "hosting_rm": 20.79,
    "inference_rm": 0,
    "photos": 4333,
-   "reviews": 742.2,
-   "review_hours": 8.25,
-   "review_rm": 71.91,
-   "held_rm": 3710.76,
-   "net_rm": 20219.8,
-   "wrong_released_rm": 23.05,
-   "cost_share": 0.0668
+   "reviews": 731.6,
+   "review_hours": 8.13,
+   "review_rm": 70.88,
+   "held_rm": 3658.01,
+   "net_rm": 20220.82,
+   "wrong_released_rm": 23.24,
+   "cost_share": 0.0667
   },
   "mid": {
    "weekly_rm": 10,
@@ -220,13 +220,13 @@
    "hosting_rm": 20.79,
    "inference_rm": 0,
    "photos": 4333,
-   "reviews": 742.2,
-   "review_hours": 4.12,
-   "review_rm": 35.95,
-   "held_rm": 7421.52,
-   "net_rm": 41922.42,
-   "wrong_released_rm": 46.1,
-   "cost_share": 0.0326
+   "reviews": 731.6,
+   "review_hours": 4.06,
+   "review_rm": 35.44,
+   "held_rm": 7316.01,
+   "net_rm": 41922.93,
+   "wrong_released_rm": 46.48,
+   "cost_share": 0.0325
   },
   "high": {
    "weekly_rm": 20,
@@ -237,59 +237,59 @@
    "hosting_rm": 20.79,
    "inference_rm": 0,
    "photos": 4333,
-   "reviews": 742.2,
-   "review_hours": 3.09,
-   "review_rm": 26.96,
-   "held_rm": 14843.04,
-   "net_rm": 85264.74,
-   "wrong_released_rm": 92.2,
+   "reviews": 731.6,
+   "review_hours": 3.05,
+   "review_rm": 26.58,
+   "held_rm": 14632.02,
+   "net_rm": 85265.12,
+   "wrong_released_rm": 92.96,
    "cost_share": 0.0162
   }
  },
  "wrong_upload_share": [
   {
    "wrong_share": 0.005,
-   "reviews": 689.9,
-   "review_hours": 3.83,
-   "wrong_released_rm": 11.52,
-   "net_rm": 41924.95
+   "reviews": 679.2,
+   "review_hours": 3.77,
+   "wrong_released_rm": 11.62,
+   "net_rm": 41925.47
   },
   {
    "wrong_share": 0.02,
-   "reviews": 742.2,
-   "review_hours": 4.12,
-   "wrong_released_rm": 46.1,
-   "net_rm": 41922.42
+   "reviews": 731.6,
+   "review_hours": 4.06,
+   "wrong_released_rm": 46.48,
+   "net_rm": 41922.93
   },
   {
    "wrong_share": 0.05,
-   "reviews": 846.6,
-   "review_hours": 4.7,
-   "wrong_released_rm": 115.25,
-   "net_rm": 41917.36
+   "reviews": 836.5,
+   "review_hours": 4.65,
+   "wrong_released_rm": 116.2,
+   "net_rm": 41917.85
   }
  ],
  "stress": {
   "note": "every weekly photo is as hard as the hardest quarter of the test",
-  "reviews_per_1000_uploads": 356.8,
-  "review_hours_per_1000_supporters": 8.59
+  "reviews_per_1000_uploads": 345.3,
+  "review_hours_per_1000_supporters": 8.31
  },
  "threshold_choice": [
   {
    "far": 0.02,
-   "reviews": 290.5350482092357,
-   "wrong": 0.42463784142430605,
-   "review_rm": 14.074809002136309,
-   "wrong_rm": 4.24637841424306,
-   "honest_waiting": 0.27648947556189796
+   "reviews": 305.59769198804355,
+   "wrong": 0.395886320911202,
+   "review_rm": 14.804510411865223,
+   "wrong_rm": 3.95886320911202,
+   "honest_waiting": 0.291830181947913
   },
   {
    "far": 0.05,
-   "reviews": 159.135979684647,
-   "wrong": 1.06380625898485,
-   "review_rm": 7.7092541269451225,
-   "wrong_rm": 10.6380625898485,
-   "honest_waiting": 0.14306100606493044
+   "reviews": 155.6308790493937,
+   "wrong": 1.07265288068119,
+   "review_rm": 7.539451473948407,
+   "wrong_rm": 10.7265288068119,
+   "honest_waiting": 0.13949339992864784
   }
  ],
  "weekly_vs_four_weekly": {
