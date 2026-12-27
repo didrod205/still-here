@@ -1,0 +1,10 @@
+{
+ "what": "head and threshold from the Kaggle notebook, features from the same int8 file on ARM, which matches the browser build",
+ "threshold": 0.7789379358291626,
+ "n_test_animals": 2803,
+ "true_pass": 0.8594363182304674,
+ "true_pass_most_different_scene": 0.6776034236804565,
+ "false_pass_same_rescuer": 0.05330089572044675,
+ "false_pass_look_alike": 0.08500119607686787,
+ "false_pass_random": 0.021670719496495496
+}

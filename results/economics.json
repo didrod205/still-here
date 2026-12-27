@@ -1,0 +1,256 @@
+{
+ "checked": "2026-12-27",
+ "threshold_far": 0.05,
+ "true_pass": 0.8569389939350696,
+ "false_pass": 0.05319031294924251,
+ "recycled_false_alarm": 0.012129860863360684,
+ "sources": {
+  "visitor_gives": {
+   "v": 0.0128,
+   "unit": "share of website visitors who give, animal groups, median 2025",
+   "src": "https://mrbenchmarks.com/website-performance"
+  },
+  "monthly_keep": {
+   "v": [
+    0.9,
+    0.81,
+    0.71
+   ],
+   "unit": "monthly donors still giving after 2, 7 and 12 months, all sectors 2025",
+   "src": "https://mrbenchmarks.com/fundraising"
+  },
+  "fpx_fee": {
+   "v": 1.25,
+   "unit": "RM per FPX bank payment, Billplz Basic",
+   "src": "https://www.billplz.com/pricing"
+  },
+  "min_wage_hour": {
+   "v": 8.72,
+   "unit": "RM per hour, legal minimum wage today (monthly rate rises from RM1,700 to RM2,000 in June 2027)",
+   "src": "https://gajiminimum.mohr.gov.my/"
+  },
+  "workers_paid": {
+   "v": 5.0,
+   "unit": "USD per month, Cloudflare Workers Paid minimum charge",
+   "src": "https://developers.cloudflare.com/workers/platform/pricing/"
+  },
+  "r2_storage": {
+   "v": 0.0185,
+   "unit": "USD per GB-month, first 10 GB free, no egress fee",
+   "src": "https://developers.cloudflare.com/r2/pricing/"
+  },
+  "usd_myr": {
+   "v": 4.159,
+   "unit": "RM per USD, ECB reference rate 2026-12-24",
+   "src": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=MYR"
+  }
+ },
+ "assumptions": {
+  "share_choosing_weekly": "of visitors who give, the share that picks a weekly bowl: 10 / 25 / 50%",
+  "pledge": "RM per week: 5 / 10 / 20",
+  "animals_per_supporter": "one animal per supporter, so one photo a week per supporter (most expensive case)",
+  "review_seconds": "seconds for one person check: 40 / 20 / 15",
+  "wrong_share": "wrong uploads 0.5 / 2 / 5%, nobody has measured it",
+  "photo": "150 KB stored per photo, kept 12 months",
+  "retention": "no lift from weekly photos is assumed",
+  "upload": "every carer uploads every week. Weeks without a photo are not released, the money waits"
+ },
+ "per_1000_monthly_visitors": {
+  "low": {
+   "new_supporters_per_month": 1.28,
+   "weekly_rm": 5,
+   "month_1": {
+    "supporters": 1.3,
+    "gross_rm": 27.73,
+    "fee_rm": 1.73,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 6,
+    "reviews": 0.9,
+    "review_hours": 0.01,
+    "review_rm": 0.09,
+    "net_rm": 5.11,
+    "wrong_released_rm": 0.03,
+    "cost_share": 0.8156
+   },
+   "month_12": {
+    "supporters": 13.0,
+    "gross_rm": 280.66,
+    "fee_rm": 17.54,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 56,
+    "reviews": 9.6,
+    "review_hours": 0.11,
+    "review_rm": 0.93,
+    "net_rm": 241.39,
+    "wrong_released_rm": 0.3,
+    "cost_share": 0.1399
+   }
+  },
+  "mid": {
+   "new_supporters_per_month": 3.2,
+   "weekly_rm": 10,
+   "month_1": {
+    "supporters": 3.2,
+    "gross_rm": 138.67,
+    "fee_rm": 4.33,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 14,
+    "reviews": 2.4,
+    "review_hours": 0.01,
+    "review_rm": 0.12,
+    "net_rm": 113.42,
+    "wrong_released_rm": 0.15,
+    "cost_share": 0.182
+   },
+   "month_12": {
+    "supporters": 32.4,
+    "gross_rm": 1403.31,
+    "fee_rm": 43.85,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 140,
+    "reviews": 24.0,
+    "review_hours": 0.13,
+    "review_rm": 1.16,
+    "net_rm": 1337.49,
+    "wrong_released_rm": 1.49,
+    "cost_share": 0.0469
+   }
+  },
+  "high": {
+   "new_supporters_per_month": 6.4,
+   "weekly_rm": 20,
+   "month_1": {
+    "supporters": 6.4,
+    "gross_rm": 554.67,
+    "fee_rm": 8.67,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 28,
+    "reviews": 4.7,
+    "review_hours": 0.02,
+    "review_rm": 0.17,
+    "net_rm": 525.03,
+    "wrong_released_rm": 0.59,
+    "cost_share": 0.0534
+   },
+   "month_12": {
+    "supporters": 64.8,
+    "gross_rm": 5613.23,
+    "fee_rm": 87.71,
+    "hosting_rm": 20.79,
+    "inference_rm": 0,
+    "photos": 281,
+    "reviews": 48.1,
+    "review_hours": 0.2,
+    "review_rm": 1.75,
+    "net_rm": 5502.98,
+    "wrong_released_rm": 5.97,
+    "cost_share": 0.0196
+   }
+  }
+ },
+ "per_1000_supporters": {
+  "low": {
+   "weekly_rm": 5,
+   "review_seconds": 40,
+   "supporters": 1000,
+   "gross_rm": 21666.67,
+   "fee_rm": 1354.17,
+   "hosting_rm": 20.79,
+   "inference_rm": 0,
+   "photos": 4333,
+   "reviews": 742.2,
+   "review_hours": 8.25,
+   "review_rm": 71.91,
+   "net_rm": 20219.8,
+   "wrong_released_rm": 23.05,
+   "cost_share": 0.0668
+  },
+  "mid": {
+   "weekly_rm": 10,
+   "review_seconds": 20,
+   "supporters": 1000,
+   "gross_rm": 43333.33,
+   "fee_rm": 1354.17,
+   "hosting_rm": 20.79,
+   "inference_rm": 0,
+   "photos": 4333,
+   "reviews": 742.2,
+   "review_hours": 4.12,
+   "review_rm": 35.95,
+   "net_rm": 41922.42,
+   "wrong_released_rm": 46.1,
+   "cost_share": 0.0326
+  },
+  "high": {
+   "weekly_rm": 20,
+   "review_seconds": 15,
+   "supporters": 1000,
+   "gross_rm": 86666.67,
+   "fee_rm": 1354.17,
+   "hosting_rm": 20.79,
+   "inference_rm": 0,
+   "photos": 4333,
+   "reviews": 742.2,
+   "review_hours": 3.09,
+   "review_rm": 26.96,
+   "net_rm": 85264.74,
+   "wrong_released_rm": 92.2,
+   "cost_share": 0.0162
+  }
+ },
+ "wrong_upload_share": [
+  {
+   "wrong_share": 0.005,
+   "reviews": 689.9,
+   "review_hours": 3.83,
+   "wrong_released_rm": 11.52,
+   "net_rm": 41924.95
+  },
+  {
+   "wrong_share": 0.02,
+   "reviews": 742.2,
+   "review_hours": 4.12,
+   "wrong_released_rm": 46.1,
+   "net_rm": 41922.42
+  },
+  {
+   "wrong_share": 0.05,
+   "reviews": 846.6,
+   "review_hours": 4.7,
+   "wrong_released_rm": 115.25,
+   "net_rm": 41917.36
+  }
+ ],
+ "stress": {
+  "note": "every weekly photo is as hard as the hardest quarter of the test",
+  "reviews_per_1000_uploads": 356.8,
+  "review_hours_per_1000_supporters": 8.59
+ },
+ "threshold_choice": [
+  {
+   "far": 0.02,
+   "reviews": 290.5350482092357,
+   "wrong": 0.42463784142430605,
+   "review_rm": 14.074809002136309,
+   "wrong_rm": 4.24637841424306,
+   "honest_waiting": 0.27648947556189796
+  },
+  {
+   "far": 0.05,
+   "reviews": 159.135979684647,
+   "wrong": 1.06380625898485,
+   "review_rm": 7.7092541269451225,
+   "wrong_rm": 10.6380625898485,
+   "honest_waiting": 0.14306100606493044
+  }
+ ],
+ "weekly_vs_four_weekly": {
+  "weekly_charge_fee_share": 0.125,
+  "four_weekly_charge_fee_share": 0.0312
+ }
+}

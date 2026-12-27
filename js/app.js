@@ -1,0 +1,230 @@
+import * as S from './store.js';
+const $ = (q, e = document) => e.querySelector(q), main = $('#main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const json = p => fetch(p, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(p); return r.json(); }), buf = p => fetch(p).then(r => r.arrayBuffer());
+const TICK = '<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+let A = [], by = {}, N, bank, sel = { donor: null, carer: null, rm: 5 }, busy = null, last = null, model = { s: 'idle' };
+const pct = (v, d = 0) => (100 * v).toFixed(d) + '%', rm = v => 'RM ' + (Math.abs(v % 1) < .005 ? Math.round(v).toLocaleString('en') : v.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const age = m => m < 12 ? `${m} months` : m % 12 ? `${Math.floor(m / 12)} year ${m % 12} months` : m === 12 ? '1 year' : `${m / 12} years`;
+
+/* photos: file names point to the demo set, keys starting with u to photos added in this browser */
+const urls = {}, src = p => p[0] === 'u' ? (urls[p] ||= URL.createObjectURL(S.state.photos[p].blob)) : 'photos/' + p;
+const fileIx = p => { const a = by[p.slice(0, 4)]; return a.ix * 4 + +p[5]; };
+function vec(p) {
+  if (p[0] === 'u') return S.state.photos[p];
+  const i = fileIx(p), raw = bank.raw.subarray(i * 768, i * 768 + 768); let n = 0; for (const v of raw) n += v * v; n = Math.sqrt(n);
+  return { raw: Array.from(raw, v => v / n), proj: Array.from(bank.proj.subarray(i * 32, i * 32 + 32)), bank: Array.from({ length: 37 }, (_, k) => Array.from(bank.hash.subarray((i * 37 + k) * 8, (i * 37 + k) * 8 + 8))) };
+}
+const confirmed = id => Object.entries(S.state.animals[id].weeks).filter(([, w]) => w.ok).map(([k, w]) => ({ week: +k, photo: w.photo }));
+// first photo as a fixed anchor plus the two latest confirmed ones: three photos, the setting that was tested
+const template = id => { const c = confirmed(id); return c.length <= 3 ? c : [c[0], ...c.slice(-2)]; };
+
+/* worker */
+let worker, jobs = {}, jid = 0;
+function call(cmd, o = {}, onstep) {
+  if (!worker) { /* started from a blob so that it inherits this page's security policy: it can only talk to this site */ worker = new Worker(URL.createObjectURL(new Blob([`import '${new URL('js/worker.js', location.href.split('#')[0]).href}';`], { type: 'text/javascript' })), { type: 'module' }); worker.onmessage = ({ data: d }) => { if (d.type === 'progress') { model = { s: 'down', got: d.got, total: d.total }; bar(); } else if (d.type === 'starting') { model = { s: 'start' }; bar(); } else if (d.type === 'ready') { model = { s: 'ready' }; bar(); } else if (d.type === 'step') jobs[d.id]?.onstep?.(d.step); else if (d.type === 'done') { jobs[d.id]?.ok(d); delete jobs[d.id]; } }; worker.onerror = () => { model = { s: 'fail' }; bar(); for (const k in jobs) { jobs[k].ok({ error: 'load' }); delete jobs[k]; } worker = null; }; }
+  const id = ++jid; return new Promise(ok => { jobs[id] = { ok, onstep }; worker.postMessage({ cmd, id, ...o }); });
+}
+const warm = () => { if (model.s === 'idle' || model.s === 'fail') { model = { s: 'start' }; call('load').then(r => { if (r.error) { model = { s: 'fail' }; bar(); } }); } };
+function bar() { const e = $('#model'); if (e) e.innerHTML = barHTML(); }
+function barHTML() {
+  const mb = v => (v / 1e6).toFixed(1);
+  return { idle: '', ready: `<p class="quiet">Checker ready, running in this browser.</p>`, start: '<p class="quiet">Starting the checker.</p>', fail: '<p class="quiet">The checker could not load. <button class="link" data-act="retry">Try again</button></p>', down: `<p class="quiet">Downloading the checker, ${mb(model.got || 0)} of ${mb(model.total || 1)} MB. Once per browser.</p><progress max="1" value="${(model.got || 0) / (model.total || 1)}"></progress>` }[model.s];
+}
+async function shrink(blob) { const b = await createImageBitmap(blob, { imageOrientation: 'from-image' }), k = Math.min(1, 640 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', .85)); }
+const fileProblem = f => f.size > 40e6 ? 'This file is over 40 MB. Please choose a smaller photo.' : f.size === 0 ? 'This file is empty.' : null;
+const OOPS = { decode: f => /hei[cf]/i.test(f?.type + f?.name) ? 'This is a HEIC photo and this browser cannot open it. Save it as JPEG, or open this page in Safari.' : 'This file could not be opened as a photo. Try a JPEG or PNG.', small: () => 'This picture is too small to check. Please use one at least 64 pixels wide.', load: () => 'The checker could not load. Your photo was not checked and nothing changed.' };
+const net = async () => performance.getEntriesByType('resource').length + (worker ? (await call('net')).n || 0 : 0);
+
+/* shared pieces */
+const cell = (id, k, big) => { const w = S.state.animals[id].weeks[k], st = !w ? 'none' : w.ok ? 'ok' : 'wait', t = !w ? (k === S.state.week ? 'Waiting for a photo' : 'No photo') : w.ok ? 'Confirmed' : 'A person is looking'; return `<li class="cell ${st}${k === S.state.week ? ' now' : ''}"><span class="ph">${w ? `<img src="${src(w.photo)}" alt="${esc(by[id].name)}, week ${k}" loading="lazy" draggable="false">` : ''}</span><span class="wk">${k === S.state.week ? 'This week' : 'Week ' + k}</span>${big || k === S.state.week ? `<span class="st">${st === 'ok' ? TICK : ''}${t}</span>` : ''}</li>`; };
+const strip = (id, n = 4, big) => { const o = []; for (let k = Math.max(1, S.state.week - n + 1); k <= S.state.week; k++) o.push(cell(id, k, big)); return `<ol class="strip${big ? ' big' : ''}">${o.join('')}</ol>`; };
+const meta = a => `${a.species === 'dog' ? 'Dog' : 'Cat'}, ${age(a.age)}`;
+const wordFor = (s, t) => s >= .9 ? 'a very close match' : s >= t ? 'a close match' : s >= t - .12 ? 'not close enough to be sure' : 'looks like a different animal';
+
+/* home */
+function home() {
+  const w = S.state.week, list = A.filter(a => !S.state.animals[a.id].adopted), arrived = list.filter(a => S.state.animals[a.id].weeks[w]).length;
+  main.innerHTML = `<section class="hero"><h1>Same animal, new photo, and this week's bowl goes out.</h1>
+  <div class="lead"><p>You pledge a weekly bowl of food for one rescue animal. Once a week the carer sends a photo. A small model in the browser checks that it really is the same animal and a new picture, then the money for that week is released and the photo is yours to see.</p>
+  <p class="acts"><a class="btn main" href="#/test">Test it with your own pet</a> <a class="btn" href="#/donor">Choose an animal</a></p></div></section>
+  <section><div class="rowhead"><h2>Week ${w}</h2><p>${arrived} of ${list.length} photos are in. The others are still expected, and their money waits.</p></div>
+  <div class="register">${list.map(a => `<a class="reg" href="#/donor/${a.id}"><h3>${esc(a.name)}</h3><p>${meta(a)}</p>${strip(a.id)}</a>`).join('')}</div></section>`;
+}
+
+/* donor */
+function donor(id) {
+  const st = S.state, mine = st.pledges.filter(p => p.who === 'you'); if (id && by[id]) sel.donor = id;
+  const free = A.filter(a => !st.animals[a.id].adopted); if (!sel.donor || st.animals[sel.donor].adopted) sel.donor = (mine[0] && !st.animals[mine[0].animal].adopted ? mine[0].animal : free[1].id);
+  const a = by[sel.donor], p = mine.find(p => p.animal === a.id), four = sel.rm * S.PERIOD;
+  main.innerHTML = `<h1 class="page">${p ? `You feed ${esc(a.name)}` : 'Pledge a weekly bowl'}</h1>
+  ${mine.filter(p => st.animals[p.animal].adopted).map(p => `<div class="note"><h2>${esc(by[p.animal].name)} was adopted.</h2><p>${rm(S.balance(p))} of your pledge has not been used. Choose who gets the next bowl below, and it moves with you.</p></div>`).join('')}
+  <section class="split"><div><h2>${esc(a.name)}</h2><p class="quiet">${meta(a)}</p>${strip(a.id, 4, true)}</div>
+  <aside class="panel">${p ? pledgeHTML(p) : `<fieldset><legend>How much each week?</legend><div class="seg">${[5, 10, 20].map(v => `<label><input type="radio" name="rm" value="${v}" ${v === sel.rm ? 'checked' : ''}><span>RM ${v}</span></label>`).join('')}</div></fieldset>
+    <dl class="sum"><div><dt>Paid now, for four weeks</dt><dd>${rm(four)}</dd></div><div><dt>Bank fee (FPX list price)</dt><dd>${rm(S.FEE)}</dd></div><div class="tot"><dt>Total</dt><dd>${rm(four + S.FEE)}</dd></div></dl>
+    ${mine.some(p => st.animals[p.animal].adopted) ? `<button class="btn main wide" data-act="move" data-id="${a.id}">Move my pledge to ${esc(a.name)}</button>` : `<button class="btn main wide" data-act="pay" data-id="${a.id}">Pay ${rm(four + S.FEE)}</button><p class="sim">Simulated payment. No money moves and no details are asked.</p>`}
+    <p class="quiet">Each week ${rm(sel.rm)} is released after ${esc(a.name)}'s photo is confirmed. In a week without a confirmed photo it waits. One payment every four weeks keeps the bank fee at ${pct(S.FEE / four, 1)} of the pledge.</p>`}</aside></section>
+  <section><div class="rowhead"><h2>${p ? 'Other animals' : 'Or choose another animal'}</h2></div><div class="pick">${free.filter(x => x.id !== a.id).map(x => `<a href="#/donor/${x.id}"><img src="${src(x.photos[0])}" alt="" loading="lazy" draggable="false"><b>${esc(x.name)}</b><span>${meta(x)}</span></a>`).join('')}</div></section>`;
+}
+function pledgeHTML(p) {
+  const w = S.state.week, b = S.balance(p), cur = S.state.animals[p.animal].weeks[w], rel = [...p.releases].reverse();
+  return `<h3>Your pledge, ${rm(p.weekly)} a week</h3><dl class="sum"><div><dt>Paid so far (simulated)</dt><dd>${rm(p.paid)}</dd></div><div><dt>Released for food</dt><dd class="go">${rm(S.released(p))}</dd></div><div class="tot"><dt>Waiting for the next photos</dt><dd>${rm(b)}</dd></div></dl>
+  <ul class="log">${rel.map(r => `<li><img src="${src(S.state.animals[r.animal].weeks[r.week].photo)}" alt="" draggable="false"><span>${TICK}Week ${r.week}: ${rm(r.rm)} for ${esc(by[r.animal].name)}</span></li>`).join('') || `<li><span>Nothing released yet. ${p.start > w ? 'Your first bowl is next week.' : cur ? 'A person is looking at this week\'s photo.' : 'This week\'s photo has not arrived.'}</span></li>`}${p.moves.map(m => `<li><span>Week ${m.week}: moved from ${esc(by[m.from].name)} to ${esc(by[m.to].name)}</span></li>`).join('')}</ul>
+  ${cur?.ok ? `<button class="link" data-act="flag" data-id="${p.animal}">This week's photo does not look like ${esc(by[p.animal].name)}</button>` : `<a class="link" href="#/carer/${p.animal}">See the carer's side and send this week's photo</a>`}`;
+}
+
+/* carer */
+function carer(id) {
+  const st = S.state, list = A.filter(a => !st.animals[a.id].adopted); if (id && by[id]) { if (sel.carer !== id) last = null; sel.carer = id; }
+  if (!sel.carer || st.animals[sel.carer].adopted) sel.carer = (list.find(a => !st.animals[a.id].weeks[st.week]) || list[0]).id;
+  const a = by[sel.carer], cur = st.animals[a.id].weeks[st.week], used = confirmed(a.id).some(c => c.photo === a.photos[3]) || cur?.photo === a.photos[3], todo = list.filter(x => !st.animals[x.id].weeks[st.week]);
+  main.innerHTML = `<h1 class="page">Send this week's photo</h1>
+  <p class="intro">One clear photo of each animal, about as long as it takes to fill the bowl. ${todo.length ? `${todo.length} still to go this week.` : 'Everyone is done this week.'}</p>
+  <div class="faces" role="list">${list.map(x => { const w = st.animals[x.id].weeks[st.week]; return `<a role="listitem" href="#/carer/${x.id}" class="${x.id === a.id ? 'on' : ''} ${w ? (w.ok ? 'ok' : 'wait') : ''}" title="${esc(x.name)}"><img src="${src(x.photos[0])}" alt="${esc(x.name)}" draggable="false"></a>`; }).join('')}</div>
+  <section class="split"><div><h2>${esc(a.name)}</h2><p class="quiet">${meta(a)}${cur?.ok ? '' : `, ${rm(S.waiting(a.id, st.week))} waiting for this week`}</p>${strip(a.id, 4, true)}</div>
+  <aside class="panel" id="work">${last && last.where === a.id ? resultHTML(last) : cur?.ok ? `<h3>${TICK}Done for this week</h3><p>${esc(a.name)}'s photo is confirmed and the bowl is released.</p><p class="acts"><button class="btn" data-act="next">Go to next week</button></p>` : `${cur ? `<h3>A person is looking at this photo</h3><p>You can leave it, or send another one that shows ${esc(a.name)} more clearly.</p>` : ''}${drop('carer', `Add ${esc(a.name)}'s photo`)}<div id="model">${barHTML()}</div>
+    <h3 class="sm">No photo at hand? Try one of these</h3>${samples(a, used)}`}</aside></section>
+  <p class="quiet"><button class="link" data-act="adopt" data-id="${a.id}">${esc(a.name)} was adopted</button></p>`;
+  warm();
+}
+const drop = (kind, label, multi) => `<label class="drop"><input type="file" accept="image/*,.heic,.heif" data-file="${kind}" ${multi ? 'multiple' : ''}><b>${label}</b><span>Choose, take or drop a photo. The animal should be near the middle.</span></label>`;
+const samples = (a, used) => `<div class="samples">${[['same', `Another photo of ${esc(a.name)}`, used ? null : src(a.photos[3])], ['twin', `Look-alike: ${esc(by[a.twin].name)}`, src(by[a.twin].photos[3])], ['repeat', 'An old photo, cropped', src(a.photos[1])], ['nopet', 'A bowl, no animal', 'samples/bowl.jpg']].map(([k, t, u]) => `<button data-act="sample" data-k="${k}" ${u ? '' : 'disabled'}>${u ? `<img src="${u}" alt="" draggable="false">` : '<i></i>'}<span>${u ? t : 'Already used'}</span></button>`).join('')}</div>`;
+async function sampleBlob(k, a) {
+  const get = u => fetch(u).then(r => r.blob()); if (k === 'same') return get(src(a.photos[3])); if (k === 'twin') return get(src(by[a.twin].photos[3])); if (k === 'nopet') return get('samples/bowl.jpg');
+  const b = await createImageBitmap(await get(src(a.photos[1]))), c = document.createElement('canvas'); c.width = b.width * .9; c.height = b.height * .9; c.getContext('2d').drawImage(b, -b.width * .06, -b.height * .05); return new Promise(r => c.toBlob(r, 'image/jpeg', .7));
+}
+const STEPS = ['Is there a dog or cat?', 'Is it a new photo?', 'Is it the same animal?'];
+function working(thumb, el, name) { el.innerHTML = `<div class="res"><img class="shot" src="${thumb}" alt="Photo being checked"><ol class="steps">${STEPS.map((s, i) => `<li class="${i ? '' : 'run'}">${i === 2 && name ? `Is it ${esc(name)}?` : s}</li>`).join('')}</ol><div id="model">${model.s === 'ready' ? '' : barHTML()}</div></div>`; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+const verdictOf = r => !r.isPet ? 'nopet' : r.repeat ? 'repeat' : r.same ? 'ok' : 'unsure';
+function stepsHTML(r, name, repeatText) {
+  const v = verdictOf(r), li = (c, t) => `<li class="${c}">${c === 'yes' ? TICK : ''}${t}</li>`;
+  return `<ol class="steps">${li(r.isPet ? 'yes' : 'ask', r.isPet ? `There is a ${r.species} in it` : 'No dog or cat found')}${!r.isPet ? li('', 'New photo: not checked') + li('', 'Same animal: not checked') : li(r.repeat ? 'ask' : 'yes', r.repeat ? repeatText : 'It is a new photo') + li(r.same ? 'yes' : 'ask', `${esc(name)}: ${wordFor(r.score, r.threshold)}`)}</ol>
+  <details><summary>Show the numbers</summary><table class="nums"><tr><td>Likeness to the closest earlier photo</td><td>${r.score.toFixed(3)}</td></tr><tr><td>Passes from</td><td>${r.threshold.toFixed(3)}</td></tr><tr><td>Chance that a dog or cat is in it</td><td>${r.petP > .999 ? 'over 99.9%' : pct(r.petP, 1)}</td></tr><tr><td>Nearest used photo: likeness, bits apart</td><td>${r.near.cos.toFixed(3)}, ${r.near.ham}</td></tr><tr><td>Time in this browser</td><td>${(r.ms / 1000).toFixed(1)} s</td></tr></table></details>`;
+}
+function resultHTML(l) {
+  const v = l.v, n = esc(l.name), share = pct(1 - N.op.true_pass[0]);
+  const T = { ok: [`${TICK}Confirmed. ${l.rm ? rm(l.rm) + ' is released.' : 'The bowl is released.'}`, `The supporters of ${n} can see this photo now. Thank you.`], unsure: ['A person will take a second look.', `The checker was not sure this is ${n}. That happens with about ${share} of honest test photos, more often when the place or light changes. ${l.rm ? rm(l.rm) + ' waits' : 'The money waits'}, nothing is lost.`], repeat: ['This photo was used before.', `A fresh photo releases the bowl right away. If this is a mistake, a person will sort it out. ${l.rm ? rm(l.rm) + ' waits' : 'The money waits'}, nothing is lost.`], nopet: ['No dog or cat found in this photo.', `Try one where ${n} is near the middle. A person will also take a look. ${l.rm ? rm(l.rm) + ' waits' : 'The money waits'}, nothing is lost.`] }[v];
+  return `<div class="res ${v}"><h3>${T[0]}</h3><p>${T[1]}</p><img class="shot" src="${l.thumb}" alt="The photo that was checked">${stepsHTML(l.r, l.name, l.rep)}<p class="acts">${v === 'ok' ? `<button class="btn main" data-act="another">Next animal</button> <a class="btn" href="#/donor/${l.where}">What the donor sees</a>` : `<button class="btn main" data-act="clear">Send another photo</button> <a class="btn" href="#/review">Open the reviewer's view</a>`}</p></div>`;
+}
+async function carerCheck(blob, file, skip) {
+  const id = sel.carer, a = by[id], el = $('#work'); if (busy) return; const bad = file && fileProblem(file); if (bad) return toast(bad); busy = true;
+  const thumb = URL.createObjectURL(blob); working(thumb, el, a.name); let mini; try { mini = await shrink(blob); } catch (e) { busy = null; toast(OOPS.decode(file)); return carer(); }
+  const st = S.state, seen = []; for (const x of A) for (const [k, w] of Object.entries(st.animals[x.id].weeks)) if (!(x.id === id && +k === st.week) && w.photo !== skip) seen.push({ key: `${x.id}/${k}`, ...vec(w.photo) });
+  const r = await call('check', { blob, enrolled: template(id).map(t => vec(t.photo).proj), seen }, s => mark(el, s)); busy = null;
+  if (r.error) { toast(OOPS[r.error]?.(file) || OOPS.load()); return carer(); }
+  const v = verdictOf(r), key = 'u' + st.seq++, wait = S.waiting(id, st.week); st.photos[key] = { blob: mini, raw: r.raw, proj: r.proj, bank: r.bank };
+  st.queue = st.queue.filter(q => !(q.animal === id && q.week === st.week)); st.animals[id].weeks[st.week] = { photo: key, ok: v === 'ok', score: r.score };
+  if (v === 'ok') S.release(id, st.week); else st.queue.unshift({ id: 'q' + st.seq++, animal: id, week: st.week, photo: key, score: r.score, why: v, same: r.repeat?.key });
+  const [ra, rw] = (r.repeat?.key || '/').split('/'); last = { where: id, name: a.name, v, r: { ...r, raw: 0, proj: 0, bank: 0 }, rm: wait, thumb, rep: r.repeat ? `Already used for ${esc(by[ra].name)} in week ${rw}` : '' }; await S.save(); paint(); if (innerWidth < 900) $('#work')?.scrollIntoView({ block: 'start' });
+}
+const mark = (el, s) => { const li = el.querySelectorAll('.steps li'); if (!li.length) return; const i = s === 'read' ? 0 : 1; li.forEach((l, k) => l.className = k <= i ? 'run' : ''); };
+
+/* reviewer */
+function review() {
+  const q = S.state.queue, WHY = { unsure: 'The checker was not sure.', repeat: 'The checker found this photo in an earlier week.', nopet: 'The checker found no dog or cat.', donor: 'A supporter asked for a second look.', second: 'A first person could not tell.' };
+  main.innerHTML = `<h1 class="page">A second pair of eyes</h1><p class="intro">${q.length ? `${q.length} photo${q.length > 1 ? 's' : ''} to look at. Honest photos taken in a new place often end up here, so read them kindly.` : 'Nothing to look at. Every photo that came in was confirmed.'}</p>
+  ${q.map(x => { const a = by[x.animal], w = S.waiting(x.animal, x.week); return `<article class="case"><header><h2>Is this ${esc(a.name)}?</h2><p>Week ${x.week}. ${WHY[x.why]} ${rm(w)} is waiting.</p></header><div class="pair"><figure><div class="known">${template(x.animal).filter(t => t.week !== x.week).map(t => `<img src="${src(t.photo)}" alt="${esc(a.name)}, week ${t.week}" draggable="false">`).join('')}</div><figcaption>${esc(a.name)}, confirmed earlier</figcaption></figure><figure><img class="new" src="${src(x.photo)}" alt="New photo" draggable="false"><figcaption>This week's photo</figcaption></figure></div>
+  <div class="acts"><button class="btn main" data-act="rv" data-v="same" data-id="${x.id}">Same animal, release ${rm(w)}</button><button class="btn" data-act="rv" data-v="diff" data-id="${x.id}">Different animal</button><button class="btn" data-act="rv" data-v="dunno" data-id="${x.id}">I can't tell</button></div></article>`; }).join('')}
+  <p class="quiet">"Different animal" asks the carer for another photo. "I can't tell" passes it to a second person. The money waits in both cases, and nobody is refused by the machine.</p>`;
+}
+async function decide(id, v) {
+  const st = S.state, x = st.queue.find(q => q.id === id); if (!x) return; const a = by[x.animal], W = st.animals[x.animal].weeks; st.queue = st.queue.filter(q => q !== x);
+  if (v === 'same') { W[x.week].ok = true; const n = S.release(x.animal, x.week); toast(`Released ${rm(n)} for ${a.name}.`); }
+  else if (v === 'diff') { delete W[x.week]; toast(`${a.name}'s carer is asked for another photo. The money waits.`); }
+  else { x.why = 'second'; st.queue.push(x); toast('Passed to a second person. The money waits.'); }
+  if (last?.where === x.animal) last = null; await S.save(); paint();
+}
+
+/* judge test */
+function test() {
+  const J = S.state.judge, own = J.mode === 'own', demo = J.mode === 'demo', a = demo ? by[J.animal] : null, ready = demo || (own && J.photos.length);
+  main.innerHTML = `<h1 class="page">Test it on photos it has never seen</h1><p class="intro">Register your own pet with one to three photos, then try another photo of it, a friend's pet, or anything else. No pet nearby? Use one of ours.</p>
+  <section class="two"><div class="panel"><h2>1. Who is it?</h2>${!J.mode || (own && !J.photos.length) ? `<label class="field">Name <input id="jn" maxlength="24" placeholder="Your pet" value="${esc(J.name)}"></label>${drop('enrol', 'Add one to three photos of your pet', true)}<p class="or">or use one of ours</p><div class="pick mini">${A.filter(x => ['a009', 'a042', 'a058', 'a093', 'a095', 'a138'].includes(x.id)).map(x => `<button data-act="jdemo" data-id="${x.id}"><img src="${src(x.photos[0])}" alt="" draggable="false"><b>${esc(x.name)}</b></button>`).join('')}</div>` : `<h3>${esc(demo ? a.name : J.name || 'Your pet')}</h3><div class="known">${(demo ? a.photos.slice(0, 3) : J.photos).map(p => `<img src="${src(p)}" alt="Registered photo" draggable="false">`).join('')}</div>${own && J.photos.length < 3 ? drop('enrol', `Add another photo (${3 - J.photos.length} left)`, true) : ''}<p><button class="link" data-act="jreset">Start over with another animal</button></p>`}<div id="model">${barHTML()}</div></div>
+  <div class="panel ${ready ? '' : 'off'}"><h2>2. Is this the same one?</h2>${ready ? `${drop('probe', 'Add photos to test', true)}${demo ? `<h3 class="sm">Or try these</h3>${samples(a, false)}` : ''}<div id="work"></div>` : '<p class="quiet">Register an animal first.</p>'}</div></section>
+  ${J.tests.length ? `<section><div class="rowhead"><h2>Results</h2><p>${tally(J.tests)}</p></div><div class="tests">${J.tests.map(testHTML).join('')}</div></section>` : ''}
+  <section class="plain"><h2>Where your photos go</h2><p>Nowhere. They are read by the model inside this page and kept in this browser until you reset. The page's security policy only lets it talk to its own address, and that address is a static file host that cannot receive uploads. ${J.net0 != null ? `<b id="net">Counting requests.</b>` : 'A request counter appears here after your first photo.'}</p></section>`;
+  warm(); if (J.net0 != null) net().then(n => { const e = $('#net'); if (e) e.textContent = `Requests made by this page since you added your own photo, not counting our sample pictures: ${Math.max(0, n - J.net0 - (J.own || 0))}.`; });
+}
+const tally = t => { const g = t.filter(x => x.good === true).length, b = t.filter(x => x.good === false).length; return g + b ? `You marked ${g} right and ${b} wrong.` : 'Tell it whether each answer was right, to keep count.'; };
+const testHTML = t => { const H = { ok: `${TICK}Same animal, new photo`, unsure: 'Not sure, a person would look', repeat: 'Seen before, a person would look', nopet: 'No dog or cat, a person would look' }[t.v]; return `<article class="test ${t.v}"><img src="${src(t.photo)}" alt="Tested photo" draggable="false"><div><h3>${H}</h3><p class="quiet">${t.label ? esc(t.label) + '. ' : ''}${t.v === 'ok' && t.k === 'twin' ? `A miss: the look-alike got through. In the test ${pct(N.op.false_pass_look_alike[0])} of look-alikes do.` : ''}</p>${stepsHTML(t.r, t.name, 'You already used this photo')}<p class="mark">Was that right? <button data-act="good" data-id="${t.id}" data-v="1" aria-pressed="${t.good === true}">Yes</button><button data-act="good" data-id="${t.id}" data-v="0" aria-pressed="${t.good === false}">No</button></p></div></article>`; };
+async function keep(blob, r) { const key = 'u' + S.state.seq++; S.state.photos[key] = { blob: await shrink(blob), raw: r.raw, proj: r.proj, bank: r.bank }; return key; }
+const markNet = async () => { if (S.state.judge.net0 == null || model.s !== 'ready') { await call('load'); S.state.judge.net0 = await net(); S.state.judge.own = 0; } };
+async function enrol(files) {
+  if (busy) return; const J = S.state.judge, name = $('#jn')?.value.trim(); if (name) J.name = name; files = [...files].slice(0, 3 - J.photos.length); const drop = $('.two .panel .drop'); busy = true; await markNet();
+  for (const f of files) { const bad = fileProblem(f); if (bad) { toast(bad); continue; } if (drop) drop.classList.add('busy'); const r = await call('embed', { blob: f }); if (r.error) { toast(OOPS[r.error]?.(f) || OOPS.load()); continue; } if (r.petP < .5) toast('No dog or cat was found in that photo, so it was not registered.'); else { J.mode = 'own'; J.photos.push(await keep(f, r)); } }
+  busy = null; await S.save(); test();
+}
+async function probe(blob, file, k) {
+  const J = S.state.judge, a = J.mode === 'demo' ? by[J.animal] : null, name = a ? a.name : J.name || 'Your pet', el = $('#work'); const bad = file && fileProblem(file); if (bad) return toast(bad); if (busy) return; busy = true;
+  if (file) await markNet(); working(URL.createObjectURL(blob), el, name); const reg = a ? a.photos.slice(0, 3) : J.photos, seen = [...reg.map(p => ({ key: p, ...vec(p) })), ...J.tests.filter(t => !k || t.k !== k).map(t => ({ key: t.photo, ...vec(t.photo) }))];
+  const r = await call('check', { blob, enrolled: reg.map(p => vec(p).proj), seen }, s => mark(el, s)); busy = null; if (r.error) { toast(OOPS[r.error]?.(file) || OOPS.load()); return test(); }
+  const v = verdictOf(r), L = { same: `Another photo of ${name}`, twin: a && `${by[a.twin].name}, the closest look-alike among our animals`, repeat: 'An old photo, cropped and saved again', nopet: 'A bowl of rice, no animal' };
+  J.tests.unshift({ id: 't' + S.state.seq++, v, k, name, label: k ? L[k] : '', photo: await keep(blob, r), r: { isPet: r.isPet, repeat: !!r.repeat, same: r.same, score: r.score, threshold: r.threshold, petP: r.petP, species: r.species, near: r.near, ms: r.ms }, good: k ? (v === 'ok') === (k === 'same') : null }); await S.save(); test(); $('.tests')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* how it works: every figure is read from data/numbers.json, which the build writes from the result files */
+function how() {
+  const o = N.op, e = N.eco, s = e.per_1000_supporters, v = e.per_1000_monthly_visitors, q = o.by_scene, src_ = e.sources, c = N.recycled.caught, base = 'DINOv2 class + patches, untouched', of = x => pct(x), ci = x => `${pct(x[0], 1)} (${pct(x[1], 1)} to ${pct(x[2], 1)})`, per = (l, f) => ['low', 'mid', 'high'].map(k => `<td>${f(l[k])}</td>`).join('');
+  main.innerHTML = `<h1 class="page">How it works, and where it does not</h1>
+  <div class="prose"><p class="intro">Every figure here is read from the result files of the public notebook. ${N.n.toLocaleString('en')} animals from ${N.rescuers.toLocaleString('en')} rescuers the model never trained on.</p>
+  <h2>The check</h2><p>The photo passes through three questions. Is there a dog or cat in it? Was it, or a cropped, mirrored or re-saved copy of it, used before? Does it look like this animal's earlier photos? Three yeses release the week. Anything else goes to a person. The model never refuses anyone.</p>
+  <p>Photos are turned into numbers by DINOv2-small (Meta, Apache 2.0). On top sits a small layer we fitted on photos of the same animals in different surroundings, so that it looks at the animal more than at the room.</p>
+  <h2>How often it is right</h2>
+  <table><thead><tr><th>At the setting this site uses</th><th>Passes by itself</th></tr></thead><tbody><tr><td>Right animal, new photo</td><td>${ci(o.true_pass)}</td></tr><tr><td>Wrong animal from the same rescuer</td><td>${ci(o.false_pass_same_rescuer)}</td></tr><tr><td>Wrong animal, same species, breed and colour</td><td>${ci(o.false_pass_look_alike)}</td></tr><tr><td>Any other animal of the same species</td><td>${ci(o.false_pass_random)}</td></tr></tbody></table>
+  <p class="quiet">Brackets: 95% intervals over whole rescuers. Same setting without our layer: ${of(o.untouched_true_pass)} of right animals pass. With colour alone: ${of(o.histogram_true_pass)}.</p>
+  <h2>Weak spot: a new background</h2><p>We split the test by how different the surroundings are from the earlier photos. When the place changes most, only ${of(q['most different scene'].true_pass)} of honest photos pass by themselves. When it barely changes, ${of(q['most similar scene'].true_pass)} do. Real weekly photos may sit closer to the hard end, so expect more work for people than the average suggests.</p>
+  <div class="bars">${['most different scene', '2', '3', 'most similar scene'].map(k => [k, q[k]]).map(([k, x]) => `<div><span>${{ 'most different scene': 'Very different place', 2: 'Rather different', 3: 'Rather similar', 'most similar scene': 'Nearly the same place' }[k]}</span><b style="--w:${x.true_pass * 100}%"><i></i></b><em>${of(x.true_pass)}</em></div>`).join('')}</div>
+  <p>Cats pass less often (${of(o.by_species.cat)}) than dogs (${of(o.by_species.dog)}). Look-alikes get through ${of(o.false_pass_look_alike[0])} of the time. In this demo we always offer the closest look-alike among the other animals, the hardest one we have, and for ${A.filter(a => a.twin_passes).length} of ${A.length} animals it gets through. The demo animals were picked for tidy photos without people, and so that a similar share as in the test needs a person (${A.filter(a => !a.passes).length} of ${A.length}).</p>
+  <h2>Used and unsuitable photos</h2><p>Old photos were caught ${of(c['crop 10%'])} of the time after a 10% crop, ${of(c['crop 20%'])} after a 20% crop, ${of(c.mirror)} when mirrored and ${of(c['screenshot frame'])} as a screenshot. ${pct(N.recycled.false_alarm_new_photo_same_animal, 1)} of honest new photos were flagged by mistake. ${pct(N.pet.pets_wrongly_refused, 2)} of pets were taken for something else, and ${pct(N.pet.other_animals_accepted, 1)} of other animals passed as a dog or cat.</p>
+  <h2>Why this setting</h2><p>${(() => { const [a, b] = e.threshold_choice; return `A stricter setting (${of(a.far)} of wrong animals pass on validation) sends ${Math.round(a.reviews)} of 1,000 photos to a person, this one (${of(b.far)}) sends ${Math.round(b.reviews)}. If 2 in 100 uploads were wrong, the stricter one would let ${a.wrong.toFixed(1)} through and this one ${b.wrong.toFixed(1)}. With 20 seconds per look at the minimum wage and RM 10 a week, the two cost about the same: ${rm(a.review_rm + a.wrong_rm)} and ${rm(b.review_rm + b.wrong_rm)} per 1,000 photos. What decides it is people: ${of(a.honest_waiting)} of honest carers would wait under the stricter one, ${of(b.honest_waiting)} under this one. Supporters also see every photo and can ask for a second look.`; })()}</p>
+  <h2>What it costs</h2><h3>For 1,000 active supporters, per month</h3>
+  <div class="scroll"><table><thead><tr><th></th><th>Low</th><th>Middle</th><th>High</th></tr></thead><tbody><tr><td>Weekly pledge (assumed)</td>${per(s, x => rm(x.weekly_rm))}</tr><tr><td>Funds raised</td>${per(s, x => rm(Math.round(x.gross_rm)))}</tr><tr><td>Bank fees</td>${per(s, x => rm(Math.round(x.fee_rm)))}</tr><tr><td>Hosting and storage</td>${per(s, x => rm(x.hosting_rm))}</tr><tr><td>Running the model</td>${per(s, () => rm(0))}</tr><tr><td>Photos looked at by a person</td>${per(s, x => Math.round(x.reviews))}</tr><tr><td>Hours of looking</td>${per(s, x => x.review_hours.toFixed(1))}</tr><tr><td>Left for the animals</td>${per(s, x => rm(Math.round(x.net_rm)))}</tr></tbody></table></div>
+  <h3>For 1,000 website visitors a month</h3>
+  <div class="scroll"><table><thead><tr><th></th><th>Low</th><th>Middle</th><th>High</th></tr></thead><tbody><tr><td>New supporters a month</td>${per(v, x => x.new_supporters_per_month.toFixed(1))}</tr><tr><td>Funds, first month</td>${per(v, x => rm(Math.round(x.month_1.gross_rm)))}</tr><tr><td>Funds, twelfth month</td>${per(v, x => rm(Math.round(x.month_12.gross_rm)))}</tr><tr><td>All costs, twelfth month</td>${per(v, x => rm(Math.round(x.month_12.gross_rm - x.month_12.net_rm)))}</tr></tbody></table></div>
+  <p>If every weekly photo were as hard as the hardest quarter of the test, people would look at ${Math.round(e.stress.reviews_per_1000_uploads)} of 1,000 photos, ${e.stress.review_hours_per_1000_supporters.toFixed(1)} hours a month for 1,000 supporters.</p>
+  <h3>Checked, with sources (${e.checked})</h3><ul class="srcs">${Object.values(src_).map(x => `<li><b>${Array.isArray(x.v) ? x.v.map(y => of(y)).join(', ') : x.unit.startsWith('share') ? pct(x.v, 2) : x.v}</b> ${esc(x.unit)}. <a href="${x.src}" rel="noopener">Source</a></li>`).join('')}</ul>
+  <h3>Assumed, not measured</h3><ul class="srcs">${Object.values(e.assumptions).map(x => `<li>${esc(x[0].toUpperCase() + x.slice(1))}.</li>`).join('')}<li>Bank fees are counted as a cost here, although this demo adds them on top of the pledge.</li></ul>
+  <h2>Limits</h2><ul class="srcs"><li>The data has no dates. We could not test a puppy that grows over months.</li><li>After seeing weak results on new backgrounds in a first test run, we added the version that is used here. Settings were chosen on validation data only, but the test set was not completely untouched.</li><li>We know of no proof that weekly photos make people give longer. Published experiments point both ways, so the plan above assumes no lift.</li><li>The middle of the photo counts. With two animals in the frame the checker may look at the wrong one.</li><li>This demo keeps its memory in your browser. A real service needs a shared store for used photos and pledges. It is in the cost table and in the deployment notes.</li><li>Payments are simulated. The planned route is FPX through a Malaysian payment provider into the rescue's own account.</li></ul>
+  <h2>Put it on another site</h2><p>One line shows an animal's weekly record and a pledge button on a listing page. <a href="embed-test.html">See it on a test page</a> or <a href="https://github.com/didrod205/still-here/blob/main/docs/INTEGRATE.md">read the short guide</a>.</p>
+  <h2>Credits</h2><p>Photos and listing data: PetFinder.my, via the Kaggle competition "PetFinder.my AI Fur Good". Model: DINOv2-small by Meta, Apache 2.0, 8-bit file by Xenova. Runtime: ONNX Runtime Web, MIT. Typeface: Pretendard, SIL OFL 1.1. Photos without pets for training that check: Open Images V5, CC BY 2.0. Rice bowl: <a href="https://www.flickr.com/photos/tamaiyuya/8195992529">Yuya Tamai</a>, CC BY 2.0, resized.</p>
+  <p>Idea, code, model training, copy and video were made by Claude (AI agent). Entrant: Kyoungchan Yang.</p></div>`;
+}
+
+/* shell */
+let tt; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tt); tt = setTimeout(() => e.className = '', 6000); };
+const views = { '': home, donor, carer, review, test, how };
+let lastView = null;
+function paint(jump) {
+  const [, v = '', id] = location.hash.split('/'), f = views[v] || home; $('#wk').textContent = S.state.week; $('#qn').textContent = S.state.queue.length || '';
+  document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#/' + v)); f(id); if (jump) { $('#toast').className = ''; if (lastView !== v || v === 'donor') scrollTo(0, 0); lastView = v; }
+}
+addEventListener('hashchange', () => paint(true));
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return; const { act, id, v, k } = b.dataset, st = S.state;
+  if (act === 'pay') { const p = S.pledge(id, sel.rm); await S.save(); paint(); toast(`Simulated payment done. ${rm(p.paid)} is set aside for ${by[id].name}.`); scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (act === 'move') { const p = st.pledges.find(p => p.who === 'you' && st.animals[p.animal].adopted); S.move(p, id); await S.save(); paint(); toast(`Your pledge now feeds ${by[id].name}.`); scrollTo(0, 0); }
+  if (act === 'flag') { const w = st.animals[id].weeks[st.week]; w.ok = false; st.pledges.forEach(p => p.releases = p.releases.filter(r => !(r.animal === id && r.week === st.week))); st.queue.unshift({ id: 'q' + st.seq++, animal: id, week: st.week, photo: w.photo, score: w.score || 0, why: 'donor' }); await S.save(); paint(); toast('Thank you. A person will take a second look, and this week\'s share waits.'); }
+  if (act === 'sample') { if (busy) return; const J = st.judge, a = location.hash.startsWith('#/test') ? by[J.animal] : by[sel.carer], t0 = performance.getEntriesByType('resource').length, blob = await sampleBlob(k, a); if (J.net0 != null) J.own = (J.own || 0) + performance.getEntriesByType('resource').length - t0; location.hash.startsWith('#/test') ? probe(blob, null, k) : carerCheck(blob, null, k === 'twin' ? by[a.twin].photos[3] : null); /* the look-alike sample stands for a fresh photo of the other animal */ }
+  if (act === 'rv') decide(id, v);
+  if (act === 'clear') { last = null; paint(); }
+  if (act === 'another') { last = null; const n = A.find(a => !st.animals[a.id].adopted && !st.animals[a.id].weeks[st.week]); if (n) location.hash = '#/carer/' + n.id; else paint(); }
+  if (act === 'adopt') { const a = by[id]; st.animals[id].adopted = true; st.queue = st.queue.filter(q => q.animal !== id); last = null; sel.carer = null; const to = A.find(x => !st.animals[x.id].adopted && x.species === a.species); st.pledges.filter(p => p.animal === id && p.who === 'demo').forEach(p => S.move(p, to.id)); await S.save(); location.hash = st.pledges.some(p => p.who === 'you' && p.animal === id) ? '#/donor' : '#/carer'; paint(); toast(`${a.name} has a home. Open pledges move on to the next animal.`); }
+  if (act === 'next') { S.nextWeek(); last = null; await S.save(); paint(); toast(`Now it is demo week ${st.week}. New photos are expected.`); }
+  if (act === 'reset') { if (!confirm('Reset the demo? Your test photos in this browser will be deleted.')) return; await S.reset(A); for (const u in urls) { URL.revokeObjectURL(urls[u]); delete urls[u]; } last = null; sel = { donor: null, carer: null, rm: 5 }; paint(); toast('The demo is back to the start.'); }
+  if (act === 'jdemo') { Object.assign(st.judge, { mode: 'demo', animal: id, photos: [], tests: [] }); await S.save(); paint(); }
+  if (act === 'jreset') { st.judge = { mode: null, name: '', photos: [], tests: [] }; await S.save(); paint(); }
+  if (act === 'good') { st.judge.tests.find(t => t.id === id).good = v === '1'; await S.save(); const y = scrollY; paint(); scrollTo(0, y); }
+  if (act === 'retry') { warm(); bar(); }
+});
+const take = async (kind, files) => { if (!files.length) return; if (kind === 'carer') carerCheck(files[0], files[0]); else if (kind === 'enrol') enrol(files); else for (const f of files) await probe(f, f); };
+document.addEventListener('change', ev => { const t = ev.target; if (t.name === 'rm') { sel.rm = +t.value; paint(); $(`input[value="${sel.rm}"]`)?.focus(); } if (t.dataset.file) { const f = [...t.files]; t.value = ''; take(t.dataset.file, f); } if (t.id === 'jn') { S.state.judge.name = t.value.trim(); S.save(); } });
+['dragover', 'drop', 'dragleave'].forEach(n => document.addEventListener(n, ev => { const d = ev.target.closest?.('.drop'); if (n !== 'dragleave') ev.preventDefault(); document.querySelectorAll('.drop.over').forEach(x => x !== d && x.classList.remove('over')); if (d) d.classList.toggle('over', n === 'dragover'); if (d && n === 'drop') take($('input', d).dataset.file, [...ev.dataTransfer.files]); }));
+document.addEventListener('contextmenu', ev => { if (ev.target.matches?.('img')) ev.preventDefault(); });
+(async () => {
+  try {
+    performance.setResourceTimingBufferSize(5000);
+    const [g, n, p, r, h] = await Promise.all([json('data/animals.json'), json('data/numbers.json'), buf('data/proj.bin'), buf('data/raw.bin'), buf('data/hash.bin')]);
+    A = g.animals; A.forEach((a, i) => { a.ix = i; by[a.id] = a; }); N = n; bank = { proj: new Float32Array(p), raw: new Int8Array(r), hash: new Uint8Array(h) }; await S.boot(A); paint(true);
+    if (!S.persistent) toast('This browser does not allow storage here, so the demo will forget everything when you reload.');
+  } catch (e) { main.innerHTML = '<h1 class="page">The demo could not load.</h1><p>Please check the connection and reload the page.</p>'; console.error(e); }
+})();

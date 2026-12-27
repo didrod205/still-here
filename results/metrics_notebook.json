@@ -1,0 +1,822 @@
+{
+ "data": {
+  "photos": 72776,
+  "listings": 18510,
+  "near_duplicate_photos_removed": 1396,
+  "listing_pairs_sharing_a_photo": 714,
+  "single_animal_listings": 14301,
+  "usable_listings_2plus_photos": 10798,
+  "rescuers": {
+   "train": 4071,
+   "val": 1393,
+   "test": 1385
+  },
+  "photos_split": {
+   "train": 40281,
+   "val": 13468,
+   "test": 17631
+  }
+ },
+ "selection": {
+  "projection, inside rescuer": {
+   "mode": "rescuer",
+   "lam": 0.3,
+   "dim": 48,
+   "normalised": false,
+   "val_true_pass": 0.603812467800103,
+   "val_hard_pass": 0.3728115345005149,
+   "val_auc": 0.9646410246520687
+  },
+  "projection, inside rescuer + normalised": {
+   "mode": "rescuer",
+   "lam": 0.1,
+   "dim": 32,
+   "normalised": true,
+   "val_true_pass": 0.5574446161772282,
+   "val_hard_pass": 0.3779608650875386,
+   "val_auc": 0.9671244082248193
+  },
+  "projection, scene-weighted": {
+   "mode": "scene",
+   "lam": 0.3,
+   "dim": 32,
+   "normalised": false,
+   "val_true_pass": 0.5893869139618754,
+   "val_hard_pass": 0.38516992790937177,
+   "val_auc": 0.9642029649461299
+  },
+  "projection, scene-weighted + normalised": {
+   "mode": "scene",
+   "lam": 0.03,
+   "dim": 48,
+   "normalised": true,
+   "val_true_pass": 0.5718701700154559,
+   "val_hard_pass": 0.3717816683831102,
+   "val_auc": 0.9672198385544594
+  },
+  "projection, all animals": {
+   "mode": "standard",
+   "lam": 0.3,
+   "dim": 32,
+   "normalised": false,
+   "val_true_pass": 0.58887171561051,
+   "val_hard_pass": 0.368692070030896,
+   "val_auc": 0.9646404497705648
+  },
+  "projection, all animals + normalised": {
+   "mode": "standard",
+   "lam": 0.003,
+   "dim": 48,
+   "normalised": true,
+   "val_true_pass": 0.5744461617722824,
+   "val_hard_pass": 0.3573635427394439,
+   "val_auc": 0.9668136586410073
+  }
+ },
+ "verification": {
+  "protocol": "enrol up to 3 photos, 1 probe; threshold set on validation at 1% same-rescuer false pass",
+  "n_test_animals": 2803,
+  "n_test_rescuers": 874,
+  "n_same_rescuer_pairs": 9043,
+  "n_look_alike_pairs": 12541,
+  "models": {
+   "colour histogram": {
+    "threshold": 0.9065622091293335,
+    "auc_same_rescuer": 0.8080395331631733,
+    "auc_look_alike": 0.8553170431523311,
+    "auc_random": 0.8591333702426538,
+    "true_pass": [
+     0.3225115947199429,
+     0.2768119743550812,
+     0.3671216724488682
+    ],
+    "false_pass_same_rescuer": [
+     0.012606435917284086,
+     0.005379320934414767,
+     0.026722397967714813
+    ],
+    "false_pass_look_alike": [
+     0.0006379076628658002,
+     0.0002484911676390566,
+     0.0011141289289140128
+    ],
+    "false_pass_random": [
+     0.00028608210556429694,
+     5.896065357398732e-05,
+     0.0006238586593422908
+    ]
+   },
+   "DINOv2 border patches only": {
+    "threshold": 0.8506156206130981,
+    "auc_same_rescuer": 0.846278802955507,
+    "auc_look_alike": 0.8960424719513645,
+    "auc_random": 0.9013429579940531,
+    "true_pass": [
+     0.3043168034249019,
+     0.26661006217860667,
+     0.3409373250445188
+    ],
+    "false_pass_same_rescuer": [
+     0.01249585314607984,
+     0.005869303628654224,
+     0.024264985484510417
+    ],
+    "false_pass_look_alike": [
+     0.0003986922892911251,
+     8.05400844698159e-05,
+     0.0008272949594423215
+    ],
+    "false_pass_random": [
+     0.00021456157917322272,
+     0.0,
+     0.0005657808729007569
+    ]
+   },
+   "DINOv2 class token": {
+    "threshold": 0.7276061773300171,
+    "auc_same_rescuer": 0.9357251351798433,
+    "auc_look_alike": 0.9408246765806156,
+    "auc_random": 0.9661315988912508,
+    "true_pass": [
+     0.5137352836246878,
+     0.453216255339741,
+     0.5749304346851111
+    ],
+    "false_pass_same_rescuer": [
+     0.02012606435917284,
+     0.012395229479095599,
+     0.03215447922760386
+    ],
+    "false_pass_look_alike": [
+     0.006857507375807352,
+     0.00420496999696419,
+     0.008998318499703164
+    ],
+    "false_pass_random": [
+     0.0018595336861679302,
+     0.0011555755582449254,
+     0.002512969590868199
+    ]
+   },
+   "DINOv2 patch mean": {
+    "threshold": 0.8381521105766296,
+    "auc_same_rescuer": 0.8681302623226115,
+    "auc_look_alike": 0.9044195331855218,
+    "auc_random": 0.9183501334701112,
+    "true_pass": [
+     0.36710667142347486,
+     0.31865394332392943,
+     0.4163013442011654
+    ],
+    "false_pass_same_rescuer": [
+     0.012385270374875594,
+     0.006238649672921934,
+     0.02306270626922286
+    ],
+    "false_pass_look_alike": [
+     0.0005581692050075751,
+     0.00021298034719957073,
+     0.0010959547862958968
+    ],
+    "false_pass_random": [
+     0.00021456157917322272,
+     0.0,
+     0.0005520267550247011
+    ]
+   },
+   "DINOv2 class + patches, untouched": {
+    "threshold": 0.7512502074241638,
+    "auc_same_rescuer": 0.9257285591822384,
+    "auc_look_alike": 0.9431888379358657,
+    "auc_random": 0.9631437861624546,
+    "true_pass": [
+     0.49839457723867286,
+     0.43823973727422005,
+     0.5553116165749145
+    ],
+    "false_pass_same_rescuer": [
+     0.014928674112573261,
+     0.007713355189913331,
+     0.02737227439230794
+    ],
+    "false_pass_look_alike": [
+     0.0015150306993062753,
+     0.000896812486162047,
+     0.002327652046404471
+    ],
+    "false_pass_random": [
+     0.00021456157917322272,
+     0.0,
+     0.0004597150295379277
+    ]
+   },
+   "projection, inside rescuer": {
+    "threshold": 0.8363489508628845,
+    "auc_same_rescuer": 0.9697046011861749,
+    "auc_look_alike": 0.9556552616586345,
+    "auc_random": 0.9833946841494846,
+    "true_pass": [
+     0.6478772743489118,
+     0.6026540147076389,
+     0.6856927192900745
+    ],
+    "false_pass_same_rescuer": [
+     0.013491098086918058,
+     0.00817541142017345,
+     0.02396790203245604
+    ],
+    "false_pass_look_alike": [
+     0.018180368391675306,
+     0.014443638627640002,
+     0.022009531037278218
+    ],
+    "false_pass_random": [
+     0.0026462594764697467,
+     0.001811380521142537,
+     0.003711595995274849
+    ]
+   },
+   "projection, inside rescuer + normalised": {
+    "threshold": 0.14620493352413177,
+    "auc_same_rescuer": 0.9714751485243394,
+    "auc_look_alike": 0.9558096891357959,
+    "auc_random": 0.986421944161121,
+    "true_pass": [
+     0.5929361398501606,
+     0.5284215164215301,
+     0.6494175469199212
+    ],
+    "false_pass_same_rescuer": [
+     0.013491098086918058,
+     0.007428693182394839,
+     0.02535918323736541
+    ],
+    "false_pass_look_alike": [
+     0.022167291284586554,
+     0.01737071397877907,
+     0.027827981206313555
+    ],
+    "false_pass_random": [
+     0.0011443284222571878,
+     0.0005512257173992134,
+     0.001837438246835178
+    ]
+   },
+   "projection, scene-weighted": {
+    "threshold": 0.8734796047210693,
+    "auc_same_rescuer": 0.969574923851552,
+    "auc_look_alike": 0.954794239930488,
+    "auc_random": 0.983632937062498,
+    "true_pass": [
+     0.6357474134855512,
+     0.5892946750238953,
+     0.6733377487343307
+    ],
+    "false_pass_same_rescuer": [
+     0.014154594714143537,
+     0.009305247861938799,
+     0.023745874095249843
+    ],
+    "false_pass_look_alike": [
+     0.01921696834383223,
+     0.015628504453643752,
+     0.02293942112619445
+    ],
+    "false_pass_random": [
+     0.0029323415820340436,
+     0.0020467339835532872,
+     0.0041188207756976585
+    ]
+   },
+   "projection, scene-weighted + normalised": {
+    "threshold": 0.18178313970565796,
+    "auc_same_rescuer": 0.9729536555614553,
+    "auc_look_alike": 0.961441207054205,
+    "auc_random": 0.9883203637845774,
+    "true_pass": [
+     0.6054227613271495,
+     0.5460544466830112,
+     0.6585056921366622
+    ],
+    "false_pass_same_rescuer": [
+     0.01315934977330532,
+     0.0070498778870750345,
+     0.02499081125463233
+    ],
+    "false_pass_look_alike": [
+     0.018818276054541106,
+     0.013830245804519204,
+     0.024836661282430565
+    ],
+    "false_pass_random": [
+     0.0007152052639107423,
+     0.00030811004381075727,
+     0.001224599767375702
+    ]
+   },
+   "projection, all animals": {
+    "threshold": 0.8770955801010132,
+    "auc_same_rescuer": 0.9700812848463453,
+    "auc_look_alike": 0.956965996341134,
+    "auc_random": 0.9840925642484222,
+    "true_pass": [
+     0.6325365679628969,
+     0.5873341499729857,
+     0.6708319650306204
+    ],
+    "false_pass_same_rescuer": [
+     0.01315934977330532,
+     0.008145109830600994,
+     0.02317295278321195
+    ],
+    "false_pass_look_alike": [
+     0.016904553065943705,
+     0.013798593809524263,
+     0.02020112032148877
+    ],
+    "false_pass_random": [
+     0.002431697897296524,
+     0.001656382624052766,
+     0.0033669654335510054
+    ]
+   },
+   "projection, all animals + normalised": {
+    "threshold": 0.18143942952156067,
+    "auc_same_rescuer": 0.972395139581456,
+    "auc_look_alike": 0.9620191757478569,
+    "auc_random": 0.9884546529498989,
+    "true_pass": [
+     0.6082768462361755,
+     0.5485027808676307,
+     0.6595929217160712
+    ],
+    "false_pass_same_rescuer": [
+     0.01404401194293929,
+     0.007698508294945659,
+     0.02622095802438312
+    ],
+    "false_pass_look_alike": [
+     0.01810062993381708,
+     0.013138514337306813,
+     0.023892279434676363
+    ],
+    "false_pass_random": [
+     0.0007152052639107423,
+     0.00029404747487841646,
+     0.0012269064600192016
+    ]
+   }
+  }
+ },
+ "gain_true_pass": {
+  "vs colour histogram": [
+   0.3132358187656083,
+   0.2854356372398325,
+   0.3419328154718566
+  ],
+  "vs DINOv2 border patches only": [
+   0.3314306100606493,
+   0.30451501085637106,
+   0.3550943500520823
+  ],
+  "vs DINOv2 class token": [
+   0.12201212986086336,
+   0.09422231784818692,
+   0.1518890193985853
+  ],
+  "vs DINOv2 patch mean": [
+   0.26864074206207633,
+   0.24281648366235678,
+   0.2966552279396664
+  ],
+  "vs DINOv2 class + patches, untouched": [
+   0.13735283624687836,
+   0.11010950200806574,
+   0.1664389416177042
+  ],
+  "vs projection, inside rescuer": [
+   -0.012129860863360684,
+   -0.02257942919373353,
+   -0.0016318265059515667
+  ],
+  "vs projection, inside rescuer + normalised": [
+   0.042811273635390654,
+   0.01156240595526212,
+   0.08290753232152893
+  ],
+  "vs projection, scene-weighted + normalised": [
+   0.030324652158401712,
+   0.005373983771507816,
+   0.06284462207647562
+  ],
+  "vs projection, all animals": [
+   0.003210845522654299,
+   -0.003763693385914508,
+   0.01021985142923339
+  ],
+  "vs projection, all animals + normalised": [
+   0.027470567249375667,
+   0.0036273430235403514,
+   0.058576823850268155
+  ]
+ },
+ "gain_hard_quarter_vs_untouched": [
+  0.30813124108416545,
+  0.2677532488405198,
+  0.34691581318358616
+ ],
+ "chosen": "projection, scene-weighted",
+ "retrieval": {
+  "gallery_animals": 2803,
+  "random recall@1": 0.00035676061362825543,
+  "colour histogram": {
+   "recall@1": [
+    0.33428469496967533,
+    0.29794661869795425,
+    0.3704371021994844
+   ],
+   "recall@5": [
+    0.44238316089903673,
+    0.39632933146358473,
+    0.4916110337289312
+   ],
+   "recall@10": [
+    0.48234034962540134,
+    0.4316084356504074,
+    0.5338812969162022
+   ],
+   "mrr": [
+    0.38877745633012223,
+    0.34818064058041526,
+    0.42996030538845875
+   ]
+  },
+  "DINOv2 class + patches, untouched": {
+   "recall@1": [
+    0.6057795219407778,
+    0.5641025686655132,
+    0.6385086289716019
+   ],
+   "recall@5": [
+    0.7495540492329646,
+    0.7095534433102035,
+    0.7840256409194021
+   ],
+   "recall@10": [
+    0.7952194077773814,
+    0.7597875407035712,
+    0.8262146689364933
+   ],
+   "mrr": [
+    0.6732048364584069,
+    0.6350470025961392,
+    0.7060873402307837
+   ]
+  },
+  "projection, scene-weighted": {
+   "recall@1": [
+    0.6086336068498038,
+    0.5701767656624382,
+    0.6371957419824978
+   ],
+   "recall@5": [
+    0.7948626471637531,
+    0.7614107787959941,
+    0.8245500368927184
+   ],
+   "recall@10": [
+    0.853371387798787,
+    0.8254086794771006,
+    0.8759980052895115
+   ],
+   "mrr": [
+    0.6940284696827015,
+    0.6593228346573462,
+    0.7216605242157804
+   ]
+  }
+ },
+ "error_groups": [
+  {
+   "group": "species",
+   "value": "cat",
+   "n": 1065,
+   "true_pass": 0.5708920187793427,
+   "se": 0.015166503791316203,
+   "false_pass_same_rescuer": 0.019363762102351315,
+   "n_wrong": 2892
+  },
+  {
+   "group": "species",
+   "value": "dog",
+   "n": 1738,
+   "true_pass": 0.6754890678941312,
+   "se": 0.01123049612357425,
+   "false_pass_same_rescuer": 0.01170541375386116,
+   "n_wrong": 6151
+  },
+  {
+   "group": "main colour",
+   "value": "Black",
+   "n": 1382,
+   "true_pass": 0.6729377713458755,
+   "se": 0.012619688269246905,
+   "false_pass_same_rescuer": 0.017592200084781687,
+   "n_wrong": 4718
+  },
+  {
+   "group": "main colour",
+   "value": "Brown",
+   "n": 688,
+   "true_pass": 0.6046511627906976,
+   "se": 0.018640109530887447,
+   "false_pass_same_rescuer": 0.011770031688546853,
+   "n_wrong": 2209
+  },
+  {
+   "group": "main colour",
+   "value": "Cream",
+   "n": 190,
+   "true_pass": 0.5631578947368421,
+   "se": 0.035983262215150295,
+   "false_pass_same_rescuer": 0.004862236628849271,
+   "n_wrong": 617
+  },
+  {
+   "group": "main colour",
+   "value": "Golden",
+   "n": 191,
+   "true_pass": 0.6282722513089005,
+   "se": 0.034967915701445286,
+   "false_pass_same_rescuer": 0.01444043321299639,
+   "n_wrong": 554
+  },
+  {
+   "group": "main colour",
+   "value": "Gray",
+   "n": 117,
+   "true_pass": 0.5470085470085471,
+   "se": 0.046020266485756516,
+   "false_pass_same_rescuer": 0.010101010101010102,
+   "n_wrong": 297
+  },
+  {
+   "group": "main colour",
+   "value": "White",
+   "n": 123,
+   "true_pass": 0.6910569105691057,
+   "se": 0.041662333783538404,
+   "false_pass_same_rescuer": 0.011869436201780416,
+   "n_wrong": 337
+  },
+  {
+   "group": "main colour",
+   "value": "Yellow",
+   "n": 112,
+   "true_pass": 0.5357142857142857,
+   "se": 0.04712488061712032,
+   "false_pass_same_rescuer": 0.003215434083601286,
+   "n_wrong": 311
+  },
+  {
+   "group": "age",
+   "value": "0-3 months",
+   "n": 1417,
+   "true_pass": 0.6457304163726182,
+   "se": 0.012705964284569292,
+   "false_pass_same_rescuer": 0.017503366031929216,
+   "n_wrong": 5199
+  },
+  {
+   "group": "age",
+   "value": "4-12 months",
+   "n": 857,
+   "true_pass": 0.5962660443407235,
+   "se": 0.016760125510449173,
+   "false_pass_same_rescuer": 0.012762453684643887,
+   "n_wrong": 2429
+  },
+  {
+   "group": "age",
+   "value": "over 1 year",
+   "n": 529,
+   "true_pass": 0.6729678638941399,
+   "se": 0.020396917650484337,
+   "false_pass_same_rescuer": 0.004240282685512367,
+   "n_wrong": 1415
+  },
+  {
+   "group": "fur",
+   "value": "long",
+   "n": 198,
+   "true_pass": 0.6818181818181818,
+   "se": 0.03310086732974633,
+   "false_pass_same_rescuer": 0.052805280528052806,
+   "n_wrong": 606
+  },
+  {
+   "group": "fur",
+   "value": "medium",
+   "n": 1013,
+   "true_pass": 0.6377097729516288,
+   "se": 0.015102022851555192,
+   "false_pass_same_rescuer": 0.00892325996430696,
+   "n_wrong": 3362
+  },
+  {
+   "group": "fur",
+   "value": "short",
+   "n": 1592,
+   "true_pass": 0.6287688442211056,
+   "se": 0.012108662768610955,
+   "false_pass_same_rescuer": 0.013004926108374384,
+   "n_wrong": 5075
+  },
+  {
+   "group": "enrolled photos",
+   "value": "1",
+   "n": 678,
+   "true_pass": 0.5619469026548672,
+   "se": 0.01905443921408415,
+   "false_pass_same_rescuer": 0.01304978250362494,
+   "n_wrong": 2069
+  },
+  {
+   "group": "enrolled photos",
+   "value": "2",
+   "n": 670,
+   "true_pass": 0.6567164179104478,
+   "se": 0.01834332463710615,
+   "false_pass_same_rescuer": 0.02123456790123457,
+   "n_wrong": 2025
+  },
+  {
+   "group": "enrolled photos",
+   "value": "3",
+   "n": 1455,
+   "true_pass": 0.6604810996563574,
+   "se": 0.012414541320068502,
+   "false_pass_same_rescuer": 0.011719539300868862,
+   "n_wrong": 4949
+  }
+ ],
+ "scene_change": {
+  "most different scene": {
+   "n": 701,
+   "DINOv2 class + patches, untouched": 0.02710413694721826,
+   "projection, inside rescuer": 0.29386590584878747,
+   "projection, inside rescuer + normalised": 0.34236804564907275,
+   "projection, scene-weighted": 0.33523537803138376,
+   "projection, scene-weighted + normalised": 0.3281027104136947,
+   "projection, all animals": 0.3024251069900143,
+   "projection, all animals + normalised": 0.2967189728958631
+  },
+  "2": {
+   "n": 701,
+   "DINOv2 class + patches, untouched": 0.2796005706134094,
+   "projection, inside rescuer": 0.5706134094151213,
+   "projection, inside rescuer + normalised": 0.5477888730385164,
+   "projection, scene-weighted": 0.5706134094151213,
+   "projection, scene-weighted + normalised": 0.5406562054208274,
+   "projection, all animals": 0.5691868758915835,
+   "projection, all animals + normalised": 0.543509272467903
+  },
+  "3": {
+   "n": 700,
+   "DINOv2 class + patches, untouched": 0.7142857142857143,
+   "projection, inside rescuer": 0.8,
+   "projection, inside rescuer + normalised": 0.66,
+   "projection, scene-weighted": 0.7528571428571429,
+   "projection, scene-weighted + normalised": 0.6871428571428572,
+   "projection, all animals": 0.7657142857142857,
+   "projection, all animals + normalised": 0.7057142857142857
+  },
+  "most similar scene": {
+   "n": 701,
+   "DINOv2 class + patches, untouched": 0.9728958630527818,
+   "projection, inside rescuer": 0.927246790299572,
+   "projection, inside rescuer + normalised": 0.8216833095577746,
+   "projection, scene-weighted": 0.884450784593438,
+   "projection, scene-weighted + normalised": 0.8659058487874465,
+   "projection, all animals": 0.8930099857346647,
+   "projection, all animals + normalised": 0.8873038516405135
+  }
+ },
+ "background": {
+  "border_only_auc_same_rescuer": 0.846278802955507,
+  "corr_with_border_similarity": {
+   "DINOv2 class + patches, untouched": 0.6631044118470937,
+   "projection, scene-weighted": 0.25633500915924085
+  },
+  "top_match_is_same_rescuer": {
+   "DINOv2 class + patches, untouched": 0.3003194888178914,
+   "projection, scene-weighted": 0.20812414422638065,
+   "chance": 0.03516494542758303
+  }
+ },
+ "concentration": {
+  "plain": {
+   "true_pass_at_0_1pct": 0.49910809846592935,
+   "false_pass": 0.0009323344036151742,
+   "gini": 0.9016305416208581,
+   "share_top_1pct": 0.22066326530612246,
+   "animals_never_fooled": 0.850517302889761
+  },
+  "normalised": {
+   "true_pass_at_0_1pct": 0.5604709240099893,
+   "false_pass": 0.0009656320608871447,
+   "gini": 0.849781813644424,
+   "share_top_1pct": 0.1330049261083744,
+   "animals_never_fooled": 0.80164109882269
+  }
+ },
+ "policy": [
+  {
+   "validation_false_pass": 0.002,
+   "threshold": 0.913487434387207,
+   "auto_released_honest": 0.4356047092400999,
+   "wrong_animal_passes": 0.005529138560212319,
+   "reviews_per_1000_uploads": 572.9968021734979,
+   "wrong_releases_per_1000_uploads": 0.11058277120424637
+  },
+  {
+   "validation_false_pass": 0.005,
+   "threshold": 0.895358681678772,
+   "auto_released_honest": 0.5337138779878702,
+   "wrong_animal_passes": 0.008625456153931217,
+   "reviews_per_1000_uploads": 476.7878904488086,
+   "wrong_releases_per_1000_uploads": 0.17250912307862434
+  },
+  {
+   "validation_false_pass": 0.01,
+   "threshold": 0.8734796047210693,
+   "auto_released_honest": 0.6357474134855512,
+   "wrong_animal_passes": 0.014154594714143537,
+   "reviews_per_1000_uploads": 376.68444288987695,
+   "wrong_releases_per_1000_uploads": 0.28309189428287074
+  },
+  {
+   "validation_false_pass": 0.02,
+   "threshold": 0.8532354831695557,
+   "auto_released_honest": 0.708169818052087,
+   "wrong_animal_passes": 0.0197943160455601,
+   "reviews_per_1000_uploads": 305.59769198804355,
+   "wrong_releases_per_1000_uploads": 0.395886320911202
+  },
+  {
+   "validation_false_pass": 0.05,
+   "threshold": 0.7789379358291626,
+   "auto_released_honest": 0.8605066000713522,
+   "wrong_animal_passes": 0.05363264403405949,
+   "reviews_per_1000_uploads": 155.6308790493937,
+   "wrong_releases_per_1000_uploads": 1.07265288068119
+  },
+  {
+   "validation_false_pass": 0.1,
+   "threshold": 0.6968038082122803,
+   "auto_released_honest": 0.9265073135925794,
+   "wrong_animal_passes": 0.09698109034612408,
+   "reviews_per_1000_uploads": 90.08321087234968,
+   "wrong_releases_per_1000_uploads": 1.9396218069224815
+  }
+ ],
+ "recycled": {
+  "rule": "cosine >= 0.9488 or best window hash distance <= 7",
+  "n_source_photos": 600,
+  "caught": {
+   "brightness +30%": 0.99,
+   "brightness -30%": 1.0,
+   "crop 10%": 0.9533333333333334,
+   "crop 20%": 0.5383333333333333,
+   "jpeg q30, half size": 0.9966666666666667,
+   "mirror": 1.0,
+   "mirror + crop 15%": 0.6916666666666667,
+   "screenshot frame": 0.985
+  },
+  "caught_embedding_only": {
+   "brightness +30%": 0.9783333333333334,
+   "brightness -30%": 1.0,
+   "crop 10%": 0.845,
+   "crop 20%": 0.24833333333333332,
+   "jpeg q30, half size": 0.10166666666666667,
+   "mirror": 0.54,
+   "mirror + crop 15%": 0.075,
+   "screenshot frame": 0.5133333333333333
+  },
+  "false_alarm_new_photo_same_animal": 0.013200142704245452,
+  "n_new": 2803
+ },
+ "pet_check": {
+  "n_pet": 4566,
+  "n_not_pet": 747,
+  "pets_wrongly_refused": 0.0004380201489268506,
+  "other_animals_accepted": 0.0436241610738255,
+  "no_animal_accepted": 0.0022271714922048997,
+  "dog_cat_accuracy": 0.9969338589575121,
+  "note": "not-pet photos: Open Images V5 validation, CC BY 2.0"
+ },
+ "calibration": {
+  "ece_balanced": 0.031957297626111644,
+  "note": "probability assumes a 50/50 mix, display only"
+ }
+}

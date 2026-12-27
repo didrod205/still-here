@@ -1,0 +1,2 @@
+import re,os; R='./'; exec(open(R+'src/exp.py').read().replace('os.path.abspath(__file__)',"R+'src/x'")); ZIP=R+'data/petfinder-ai-fur-good.zip'; EMB=R+'data/emb_int8.npz'; ABU=R+'data/abuse.npz'; OI=R+'data/oi.npz'; OUT=os.environ.get('OUTD',R+'results/'); HASH=R+'data/hash.npz'; pd.set_option('display.width',220,'display.max_columns',30)
+s=open(R+'src/run.py').read(); exec(compile('\n'.join(b for b in re.split(r'^#%%.*$',s,flags=re.M)),'run','exec'))
