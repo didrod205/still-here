@@ -25,7 +25,7 @@ def cost(sup,wk,sec,q=.02):
 vis={}; sup={}
 for n,ch,wk,sec in [('low',.10,5,40),('mid',.25,10,20),('high',.50,20,15)]:
     new=1000*S['visitor_gives']['v']*ch; k=[keep(m) for m in range(12)]
-    M12=[cost(new*sum(k[:m]),wk,sec) for m in range(1,13)]; vis[n]=dict(new_supporters_per_month=round(new,2),weekly_rm=wk,month_1=M12[0],month_12=M12[-1],year={q:round(sum(x[q] for x in M12),2) for q in('gross_rm','fee_rm','hosting_rm','review_hours','review_rm','held_rm','net_rm')},left_after_12_months=round(1-keep(12),3),visitors_for_1000_supporters=round(1e6/new)); sup[n]=dict(weekly_rm=wk,review_seconds=sec,**cost(1000,wk,sec))
+    M12=[cost(new*sum(k[:m]),wk,sec) for m in range(1,13)]; vis[n]=dict(new_supporters_per_month=round(new,2),weekly_rm=wk,month_1=M12[0],month_6=M12[5],supporter_months=round(sum(new*sum(k[:m]) for m in range(1,13)),1),net_by_month=[x['net_rm'] for x in M12],month_12=M12[-1],year={q:round(sum(x[q] for x in M12),2) for q in('gross_rm','fee_rm','hosting_rm','review_hours','review_rm','held_rm','net_rm')},left_after_12_months=round(1-keep(12),3),visitors_for_1000_supporters=round(1e6/new)); sup[n]=dict(weekly_rm=wk,review_seconds=sec,**cost(1000,wk,sec))
 fraud=[dict(wrong_share=q,**{k:cost(1000,10,20,q)[k] for k in('reviews','review_hours','wrong_released_rm','net_rm')}) for q in(.005,.02,.05)]
 tph=M['operating']['by_scene']['most different scene']['true_pass']; rv=1000*(.98*(1-tph)+.02*(1-fp)+rec); stress=dict(note='every weekly photo is as hard as the hardest quarter of the test',reviews_per_1000_uploads=round(rv,1),review_hours_per_1000_supporters=round(rv/1000*1000*W*20/3600,2))
 def ch(far):

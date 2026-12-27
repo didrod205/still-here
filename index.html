@@ -8,14 +8,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Pretendard-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="#/">Still Here</a>
   <nav id="nav" aria-label="Views">
-    <a href="#/donor">Donor</a><a href="#/carer">Carer</a><a href="#/review">Reviewer<i id="qn"></i></a><a href="#/test" class="strong">Judge test</a><a href="#/how">How it works</a>
+    <a href="#/donor">Supporter</a><a href="#/carer">Carer</a><a href="#/review">Reviewer<i id="qn"></i></a><a href="#/test" class="strong">Judge test</a><a href="#/how">How it works</a>
   </nav>
 </div></header>
 <main id="main" class="wrap" tabindex="-1"><p class="quiet">Loading the animals.</p><noscript>This demo needs JavaScript, because the checker runs in your browser.</noscript></main>
@@ -25,6 +25,6 @@
   <p class="demo">Demo week <b id="wk"></b> <button class="btn small" data-act="next">Go to next week</button> <button class="btn small" data-act="reset">Reset the demo</button></p>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
