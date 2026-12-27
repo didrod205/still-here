@@ -1,5 +1,5 @@
 // The shared demo room. The server keeps the pledge, this week's photo, the review and the released money. The model still runs in this browser.
-import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=8';
+import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=9';
 const API = 'https://still-here-room.gdode2080.workers.dev', main = document.querySelector('#main'), $ = (q, e = document) => e.querySelector(q), FEE = 1.25;
 let A = [], by = {}, N, bank, id = '', role = '', R = null, busy = false, last = null, agreed = false, pickRm = 10, lost = false, seen = Date.now(), timer, lead;
 const ROLES = { donor: 'Supporter', carer: 'Carer', review: 'Reviewer' };
@@ -58,7 +58,7 @@ function photos(thumb) {
   const q = role === 'review' && R.photos.find(p => p.state === 'wait'), n = animal().name, b = begin();
   if (q) return quad(template().map(p => ({ src: src(p), alt: `${n}, week ${p.week}`, tag: `${n}, week ${p.week}` })).concat({ cls: 'now wait', src: src(q), alt: 'New photo to compare', tag: 'New photo' }), true);
   const o = []; for (let k = R.week - 3; k <= R.week; k++) { const p = ofWeek(k), now = k === R.week, u = now && thumb || (p && src(p)), old = b !== null && k < b, st = !p ? 'none' : p.state === 'ok' ? 'ok' : 'wait'; o.push({ cls: `${u && st === 'none' ? '' : st}${now ? ' now' : ''}${old ? ' before' : ''}`, src: u, alt: `${n}, week ${k}`, tag: now ? 'This week' : `Week ${k}`, more: old ? `before ${whose()} pledge` : '', ok: now && !thumb && st === 'ok', empty: u ? '' : isSkip(k) ? 'Skipped' : now ? 'No photo yet' : 'No photo' }); }
-  return quad(o, true) + (b !== null && b > R.week - 3 ? `<p class="before-note">Faded: before ${whose()} pledge, which ${b > R.week ? 'starts' : 'started'} in week ${b}.</p>` : '');
+  return quad(o, true) + (b !== null && b > R.week - 3 ? `<p class="before-note">Faded: before ${whose()} pledge (${b > R.week ? 'starts' : 'started'} in week ${b}).</p>` : '');
 }
 // "1 of 4 weeks has gone out, RM 10 of RM 40."
 function moneyLine() {
