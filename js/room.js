@@ -1,5 +1,5 @@
 // The shared demo room. The server keeps the pledge, this week's photo, the review and the released money. The model still runs in this browser.
-import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=9';
+import { quad, model, esc, json, buf, TICK, pct, rm, call, warm, barHTML, shrink, fileProblem, OOPS, meta, STEPS, verdictOf, stepsHTML, mark } from './shared.js?v=10';
 const API = 'https://still-here-room.gdode2080.workers.dev', main = document.querySelector('#main'), $ = (q, e = document) => e.querySelector(q), FEE = 1.25;
 let A = [], by = {}, N, bank, id = '', role = '', R = null, busy = false, last = null, agreed = false, pickRm = 10, lost = false, seen = Date.now(), timer, lead;
 const ROLES = { donor: 'Supporter', carer: 'Carer', review: 'Reviewer' };
@@ -56,7 +56,7 @@ function start() {
 const begin = () => R.pledges.length ? Math.min(...R.pledges.map(p => p.start)) : null, sentIn = k => sum(R.releases.filter(r => r.week === k)), whose = () => role === 'donor' ? 'your' : 'the';
 function photos(thumb) {
   const q = role === 'review' && R.photos.find(p => p.state === 'wait'), n = animal().name, b = begin();
-  if (q) return quad(template().map(p => ({ src: src(p), alt: `${n}, week ${p.week}`, tag: `${n}, week ${p.week}` })).concat({ cls: 'now wait', src: src(q), alt: 'New photo to compare', tag: 'New photo' }), true);
+  if (q) return quad(template().map(p => ({ src: src(p), alt: `${n}, week ${p.week}`, tag: `Week ${p.week}` })).concat({ cls: 'now wait', src: src(q), alt: 'New photo to compare', tag: 'New photo' }), true);
   const o = []; for (let k = R.week - 3; k <= R.week; k++) { const p = ofWeek(k), now = k === R.week, u = now && thumb || (p && src(p)), old = b !== null && k < b, st = !p ? 'none' : p.state === 'ok' ? 'ok' : 'wait'; o.push({ cls: `${u && st === 'none' ? '' : st}${now ? ' now' : ''}${old ? ' before' : ''}`, src: u, alt: `${n}, week ${k}`, tag: now ? 'This week' : `Week ${k}`, more: old ? `before ${whose()} pledge` : '', ok: now && !thumb && st === 'ok', empty: u ? '' : isSkip(k) ? 'Skipped' : now ? 'No photo yet' : 'No photo' }); }
   return quad(o, true) + (b !== null && b > R.week - 3 ? `<p class="before-note">Faded: before ${whose()} pledge (${b > R.week ? 'starts' : 'started'} in week ${b}).</p>` : '');
 }
@@ -72,7 +72,7 @@ function state() { // what happened this week, in one sentence
   if (isSkip(R.week)) return `No photo this week, the carer used a skip. ${s ? rm(s) + ' still went out.' : ''}`;
   if (w?.state === 'ok') return `This week's photo is in. ${s ? rm(s) + ' went out.' : 'Nobody has pledged yet.'}`;
   if (w?.early) return `Nobody answered in 48 hours, so ${s ? rm(s) : 'the money'} went out first.`;
-  if (w) return `A person is checking the new photo. ${!open() ? '' : w.due ? `${rm(open())} goes out in ${hours(w.due)} hours at the latest.` : `${rm(open())} waits.`}`;
+  if (w) return `A person is checking the photo. ${!open() ? '' : w.due ? `${rm(open())} goes out within ${hours(w.due)} hours.` : `${rm(open())} waits.`}`;
   return `Waiting for ${n}'s photo. ${open() ? rm(open()) + ' goes out when it is confirmed.' : ''}`;
 }
 const amount = () => `<fieldset><legend class="vh">How much each week?</legend><div class="seg">${[5, 10, 20].map(v => `<label><input type="radio" name="rm" value="${v}" ${v === pickRm ? 'checked' : ''}><span>RM ${v}</span></label>`).join('')}</div></fieldset>`;
